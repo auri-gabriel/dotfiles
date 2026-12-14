@@ -15,4 +15,3 @@ find "$IDEA_FLATPAK_PATH" -name "*.lock" -delete
 find "$IDEA_FLATPAK_PATH" -type s -delete
 
 echo "Finalizado ✅"
-
