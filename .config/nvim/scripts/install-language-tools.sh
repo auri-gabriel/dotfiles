@@ -40,16 +40,16 @@ install_system_packages() {
 
   case "${ID:-}" in
     fedora)
-      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt clang-tools-extra curl tar gzip unzip)
+      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt clang-tools-extra git make gawk curl tar gzip unzip)
       run_root dnf install -y "${packages[@]}"
       ;;
     debian|ubuntu)
-      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt clangd curl tar gzip unzip)
+      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt clangd git make gawk curl tar gzip unzip)
       run_root apt-get update
       run_root apt-get install -y "${packages[@]}"
       ;;
     arch)
-      packages=(jdk-openjdk python python-pip shellcheck shfmt clang curl tar gzip unzip)
+      packages=(jdk-openjdk python python-pip shellcheck shfmt clang git make gawk curl tar gzip unzip)
       run_root pacman -Sy --needed --noconfirm "${packages[@]}"
       ;;
     *)
@@ -70,6 +70,37 @@ install_shell_tools() {
       run_root pacman -Sy --needed --noconfirm zoxide direnv fzf ripgrep fd bat || warn "Some optional shell tools could not be installed."
       ;;
   esac
+}
+
+install_blesh() {
+  local source_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/blesh-source"
+  local install_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/blesh"
+
+  command -v git >/dev/null 2>&1 || {
+    warn "git is required to install ble.sh."
+    return
+  }
+  command -v make >/dev/null 2>&1 || {
+    warn "make is required to install ble.sh."
+    return
+  }
+  command -v gawk >/dev/null 2>&1 || {
+    warn "gawk is required to install ble.sh."
+    return
+  }
+
+  if [[ ! -d "$source_dir/.git" ]]; then
+    log "Downloading ble.sh."
+    git clone --recursive --depth 1 --shallow-submodules \
+      https://github.com/akinomyoga/ble.sh.git "$source_dir"
+  else
+    log "Updating ble.sh."
+    git -C "$source_dir" pull --ff-only
+    git -C "$source_dir" submodule update --init --recursive
+  fi
+
+  log "Installing ble.sh under ${install_dir}."
+  make -C "$source_dir" install INSDIR="$install_dir"
 }
 
 install_node_tools() {
@@ -318,6 +349,7 @@ main() {
 
   install_system_packages
   install_shell_tools
+  install_blesh
   install_node_tools
   install_rust_tools
   install_python_tools

@@ -42,6 +42,7 @@ Language tooling is loaded when its executable is available on `PATH`:
 - Pug: `pug-lsp`
 - ESLint: `eslint_d` and the ESLint language server
 - Optional prose checking: `ltex-ls` or `ltex-ls-plus`
+- Bash UX: `ble.sh` provides fish-like autosuggestions and syntax highlighting
 - Java: `jdtls` and Java 25 or later
 - Rust: `rust-analyzer`, `cargo`, and `rustfmt`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`
