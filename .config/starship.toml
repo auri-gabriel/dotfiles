@@ -6,7 +6,7 @@ add_newline = true
 command_timeout = 1000
 scan_timeout = 30
 
-format = "[$directory$git_branch$git_status$cmd_duration]($style)\\n$character"
+format = "[$directory$git_branch$git_status$cmd_duration]($style)\n$character"
 
 [directory]
 truncation_length = 3
