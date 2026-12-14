@@ -10,10 +10,11 @@
 !.config/alacritty/
 !.config/alacritty/**
 !.config/alacritty/alacritty.toml
-!.config/alacritty/themes/
-.config/alacritty/themes/*
+.config/alacritty/themes/
 !.config/fish/
 !.config/fish/**
+.config/fish/fish_variables
+.config/fish/conf.d/
 !.config/i3/
 !.config/i3/**
 !.config/nvim/
