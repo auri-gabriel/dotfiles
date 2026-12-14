@@ -5,8 +5,8 @@
 # Set the default readline mode as vi
 set editing-mode vi
 
-# ble.sh inserts the vi mode marker into Starship's prompt-aware second line.
-set show-mode-in-prompt off
+# Show the vi mode marker before the current input line.
+set show-mode-in-prompt on
 
 # The following is a little hard to understand
 # a full example omiting the wrapping \1 and \2

@@ -72,37 +72,6 @@ install_shell_tools() {
   esac
 }
 
-install_blesh() {
-  local source_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/blesh-source"
-  local install_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/blesh"
-
-  command -v git >/dev/null 2>&1 || {
-    warn "git is required to install ble.sh."
-    return
-  }
-  command -v make >/dev/null 2>&1 || {
-    warn "make is required to install ble.sh."
-    return
-  }
-  command -v gawk >/dev/null 2>&1 || {
-    warn "gawk is required to install ble.sh."
-    return
-  }
-
-  if [[ ! -d "$source_dir/.git" ]]; then
-    log "Downloading ble.sh."
-    git clone --recursive --depth 1 --shallow-submodules \
-      https://github.com/akinomyoga/ble.sh.git "$source_dir"
-  else
-    log "Updating ble.sh."
-    git -C "$source_dir" pull --ff-only
-    git -C "$source_dir" submodule update --init --recursive
-  fi
-
-  log "Installing ble.sh under ${install_dir}."
-  make -C "$source_dir" install INSDIR="$install_dir"
-}
-
 install_node_tools() {
   command -v npm >/dev/null 2>&1 || die "npm is required to install JavaScript and TypeScript tools."
 
@@ -349,7 +318,6 @@ main() {
 
   install_system_packages
   install_shell_tools
-  install_blesh
   install_node_tools
   install_rust_tools
   install_python_tools
