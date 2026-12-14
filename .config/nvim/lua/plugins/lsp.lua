@@ -78,7 +78,9 @@ if has_server_config("bashls") and vim.fn.executable("bash-language-server") == 
   enable("bashls")
 end
 
-for _, server in ipairs({ "html", "cssls", "jsonls", "yamlls", "intelephense", "eslint" }) do
+for _, server in ipairs({
+  "html", "cssls", "jsonls", "yamlls", "intelephense", "eslint", "clangd", "solargraph", "pug",
+}) do
   local executable = {
     html = "vscode-html-language-server",
     cssls = "vscode-css-language-server",
@@ -86,6 +88,9 @@ for _, server in ipairs({ "html", "cssls", "jsonls", "yamlls", "intelephense", "
     yamlls = "yaml-language-server",
     intelephense = "intelephense",
     eslint = "vscode-eslint-language-server",
+    clangd = "clangd",
+    solargraph = "solargraph",
+    pug = "pug-lsp",
   }
   local settings = {
     html = {

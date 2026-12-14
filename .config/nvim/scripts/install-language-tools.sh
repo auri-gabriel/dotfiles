@@ -40,16 +40,16 @@ install_system_packages() {
 
   case "${ID:-}" in
     fedora)
-      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt curl tar gzip unzip)
+      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt clang-tools-extra curl tar gzip unzip)
       run_root dnf install -y "${packages[@]}"
       ;;
     debian|ubuntu)
-      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt curl tar gzip unzip)
+      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt clangd curl tar gzip unzip)
       run_root apt-get update
       run_root apt-get install -y "${packages[@]}"
       ;;
     arch)
-      packages=(jdk-openjdk python python-pip shellcheck shfmt curl tar gzip unzip)
+      packages=(jdk-openjdk python python-pip shellcheck shfmt clang curl tar gzip unzip)
       run_root pacman -Sy --needed --noconfirm "${packages[@]}"
       ;;
     *)
@@ -114,6 +114,42 @@ install_python_tools() {
     fi
   else
     warn "Could not find uv, pipx, or python3. Install Ruff manually."
+  fi
+}
+
+install_ruby_tools() {
+  if ! command -v gem >/dev/null 2>&1; then
+    warn "RubyGems is not installed. Install Ruby, then rerun this script for Solargraph."
+    return
+  fi
+
+  if ! command -v solargraph >/dev/null 2>&1; then
+    log "Installing Solargraph with RubyGems."
+    gem install --user-install solargraph
+    local gem_bin="$(gem environment user_gemhome)/bin/solargraph"
+    if [[ -x "$gem_bin" ]]; then
+      mkdir -p "$local_bin"
+      ln -sfn "$gem_bin" "${local_bin}/solargraph"
+    fi
+  fi
+  if command -v solargraph >/dev/null 2>&1; then
+    solargraph download-core || warn "Solargraph core documentation could not be downloaded."
+  elif [[ -x "${local_bin}/solargraph" ]]; then
+    "${local_bin}/solargraph" download-core || warn "Solargraph core documentation could not be downloaded."
+  fi
+}
+
+install_pug_tools() {
+  if command -v pug-lsp >/dev/null 2>&1; then
+    return
+  fi
+
+  if command -v go >/dev/null 2>&1; then
+    log "Installing the Pug language server with Go."
+    mkdir -p "$local_bin"
+    GOBIN="$local_bin" go install github.com/opa-oz/pug-lsp@latest
+  else
+    warn "Go is not installed. Install Go, then rerun this script for Pug support."
   fi
 }
 
@@ -270,6 +306,8 @@ main() {
   install_node_tools
   install_rust_tools
   install_python_tools
+  install_ruby_tools
+  install_pug_tools
   install_lua_language_server
   install_jdtls
   install_google_java_format

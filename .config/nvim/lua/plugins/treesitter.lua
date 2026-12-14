@@ -1,6 +1,7 @@
 local languages = {
-  "bash", "javascript", "typescript", "tsx", "json", "java", "rust", "python",
-  "toml", "yaml", "markdown", "markdown_inline", "lua", "vim", "vimdoc",
+  "bash", "c", "cpp", "css", "html", "javascript", "typescript", "tsx", "json",
+  "java", "rust", "python", "ruby", "php", "pug", "toml", "yaml", "markdown",
+  "markdown_inline", "lua", "vim", "vimdoc",
 }
 
 local treesitter_group = vim.api.nvim_create_augroup("treesitter_highlighting", { clear = true })
