@@ -1,6 +1,6 @@
 # Neovim Configuration
 
-This repository contains my personal Neovim setup, including plugins, themes, and custom settings. 
+This repository contains my personal Neovim setup, including plugins, themes, and custom settings.
 
 ## Prerequisites
 
@@ -17,11 +17,11 @@ Before you start, make sure you have [Neovim](https://neovim.io/) installed on y
 `:PlugInstall`
 
 
-This will install all plugins listed in the `init.vim` file.
+This will install all plugins listed in the `lua/config/plugins.lua` file.
 
 ## Customization
 
-Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.vim` file or by adding your own plugins.
+Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
 
 ## Acknowledgements
 
