@@ -5,6 +5,7 @@ if status is-interactive
     set -g fish_key_bindings fish_vi_key_bindings
 end
 
-# Startship.rs init
-starship init fish | source
+if type -q starship
+    starship init fish | source
+end
 
