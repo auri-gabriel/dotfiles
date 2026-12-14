@@ -4,6 +4,9 @@ if not ok then
 end
 
 local has_luasnip, luasnip = pcall(require, "luasnip")
+if has_luasnip then
+  require("luasnip.loaders.from_vscode").lazy_load()
+end
 
 cmp.setup({
   snippet = {

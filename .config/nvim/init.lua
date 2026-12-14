@@ -10,6 +10,7 @@ require("config.options")
 
 require("plugins.completion")
 require("plugins.lsp")
+require("plugins.lint")
 require("plugins.treesitter")
 require("plugins.rust")
 require("plugins.java")

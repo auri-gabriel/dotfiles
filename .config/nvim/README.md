@@ -34,6 +34,11 @@ Language tooling is loaded when its executable is available on `PATH`:
 - Lua: `lua-language-server`
 - Python: `pyright-langserver` and `ruff`
 - Bash: `bash-language-server`, `shellcheck`, and `shfmt`
+- YAML: `yaml-language-server`
+- HTML, CSS, and JSON: VS Code language servers
+- PHP: `intelephense`
+- ESLint: `eslint_d` and the ESLint language server
+- Optional prose checking: `ltex-ls` or `ltex-ls-plus`
 - Java: `jdtls` and Java 25 or later
 - Rust: `rust-analyzer`, `cargo`, and `rustfmt`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`

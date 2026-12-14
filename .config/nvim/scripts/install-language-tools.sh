@@ -67,6 +67,9 @@ install_node_tools() {
     typescript-language-server \
     pyright \
     bash-language-server \
+    yaml-language-server \
+    @t1ckbase/vscode-langservers-extracted \
+    intelephense \
     prettier \
     eslint_d
 }

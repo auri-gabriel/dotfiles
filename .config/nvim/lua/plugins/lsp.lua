@@ -78,6 +78,38 @@ if has_server_config("bashls") and vim.fn.executable("bash-language-server") == 
   enable("bashls")
 end
 
+for _, server in ipairs({ "html", "cssls", "jsonls", "yamlls", "intelephense", "eslint" }) do
+  local executable = {
+    html = "vscode-html-language-server",
+    cssls = "vscode-css-language-server",
+    jsonls = "vscode-json-language-server",
+    yamlls = "yaml-language-server",
+    intelephense = "intelephense",
+    eslint = "vscode-eslint-language-server",
+  }
+  local settings = {
+    html = {
+      html = { format = { wrapLineLength = 120, templating = true } },
+    },
+    intelephense = {
+      intelephense = { format = { braces = "allman", enable = true } },
+    },
+  }
+  if has_server_config(server) and vim.fn.executable(executable[server]) == 1 then
+    enable(server, settings[server] and { settings = settings[server] } or nil)
+  end
+end
+
+if has_server_config("ltex_plus") and vim.fn.executable("ltex-ls-plus") == 1 then
+  enable("ltex_plus", {
+    settings = { ltex = { language = "pt-BR" } },
+  })
+elseif has_server_config("ltex") and vim.fn.executable("ltex-ls") == 1 then
+  enable("ltex", {
+    settings = { ltex = { language = "pt-BR" } },
+  })
+end
+
 return {
   capabilities = capabilities,
   on_attach = on_attach,
