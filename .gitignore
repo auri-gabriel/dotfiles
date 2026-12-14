@@ -24,6 +24,8 @@
 !.config/starship.toml
 !.config/zathura/
 !.config/zathura/**
+!.config/tmux/
+!.config/tmux/**
 !.config/xorg.conf.d/
 !.config/xorg.conf.d/**
 !.config/coc/
