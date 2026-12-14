@@ -95,6 +95,18 @@ install_rust() {
   rm -f -- "${installer}"
 }
 
+install_tpm() {
+  local tpm_dir="${TMUX_PLUGIN_MANAGER_PATH:-${HOME}/.tmux/plugins/tpm}"
+  if [[ -x "${tpm_dir}/bin/install_plugins" ]]; then
+    return
+  fi
+
+  require_command git
+  mkdir -p "$(dirname -- "${tpm_dir}")"
+  log "Installing tmux plugin manager."
+  git clone --depth=1 https://github.com/tmux-plugins/tpm "${tpm_dir}"
+}
+
 install_language_tools() {
   local installer="${SCRIPT_DIR}/.config/nvim/scripts/install-language-tools.sh"
   [[ -x "${installer}" ]] || die "Language-tool installer is missing or not executable: ${installer}"
@@ -109,6 +121,7 @@ main() {
   install_nvm
   install_starship
   install_rust
+  install_tpm
   install_language_tools
   log "Installation complete. Start a new Bash session to load the environment."
 }
