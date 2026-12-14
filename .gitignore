@@ -26,9 +26,7 @@
 !.config/xorg.conf.d/
 !.config/xorg.conf.d/**
 !.config/coc/
-!.config/coc/**
-!.config/coc/ultisnips/
-!.config/coc/ultisnips/**
+.config/coc/*
 .config/coc/extensions/
 .config/coc/commands
 .config/coc/list_history.dat
