@@ -22,10 +22,16 @@ This will install all plugins listed in the `lua/config/plugins.lua` file.
 After installing the plugins, run `:TreesitterInstallRecommended` to install the
 Tree-sitter parsers used by this configuration.
 
+Install the external language tools with:
+
+```sh
+./scripts/install-language-tools.sh
+```
+
 Language tooling is loaded when its executable is available on `PATH`:
 
 - JavaScript and TypeScript: `typescript-language-server`
-- Java: `jdtls` and Java 21 or later
+- Java: `jdtls` and Java 25 or later
 - Rust: `rust-analyzer`, `cargo`, and `rustfmt`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`
 
