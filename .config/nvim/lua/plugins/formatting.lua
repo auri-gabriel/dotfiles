@@ -16,6 +16,8 @@ conform.setup({
     java = { "google-java-format", stop_after_first = true },
     python = { "ruff_format", stop_after_first = true },
     lua = { "stylua" },
+    bash = { "shfmt" },
+    sh = { "shfmt" },
   },
   format_on_save = function(bufnr)
     if vim.b[bufnr].disable_autoformat then

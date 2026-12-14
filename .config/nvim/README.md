@@ -33,6 +33,7 @@ Language tooling is loaded when its executable is available on `PATH`:
 - JavaScript and TypeScript: `typescript-language-server`
 - Lua: `lua-language-server`
 - Python: `pyright-langserver` and `ruff`
+- Bash: `bash-language-server`, `shellcheck`, and `shfmt`
 - Java: `jdtls` and Java 25 or later
 - Rust: `rust-analyzer`, `cargo`, and `rustfmt`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`

@@ -40,16 +40,16 @@ install_system_packages() {
 
   case "${ID:-}" in
     fedora)
-      packages=(java-25-openjdk-devel python3 python3-pip curl tar gzip unzip)
+      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt curl tar gzip unzip)
       run_root dnf install -y "${packages[@]}"
       ;;
     debian|ubuntu)
-      packages=(openjdk-25-jdk python3 python3-pip curl tar gzip unzip)
+      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt curl tar gzip unzip)
       run_root apt-get update
       run_root apt-get install -y "${packages[@]}"
       ;;
     arch)
-      packages=(jdk-openjdk python python-pip curl tar gzip unzip)
+      packages=(jdk-openjdk python python-pip shellcheck shfmt curl tar gzip unzip)
       run_root pacman -Sy --needed --noconfirm "${packages[@]}"
       ;;
     *)
@@ -66,6 +66,7 @@ install_node_tools() {
     typescript \
     typescript-language-server \
     pyright \
+    bash-language-server \
     prettier \
     eslint_d
 }

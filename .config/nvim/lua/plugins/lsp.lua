@@ -74,6 +74,10 @@ if has_server_config("pyright") and vim.fn.executable("pyright-langserver") == 1
   })
 end
 
+if has_server_config("bashls") and vim.fn.executable("bash-language-server") == 1 then
+  enable("bashls")
+end
+
 return {
   capabilities = capabilities,
   on_attach = on_attach,
