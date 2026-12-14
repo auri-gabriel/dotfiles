@@ -7,8 +7,8 @@ add_newline = false
 command_timeout = 1000
 scan_timeout = 30
 
-# Keep context and command duration on the first line, then start input below.
-format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
+# Keep command duration above the input line. The mode marker precedes this line.
+format = "$cmd_duration$line_break$directory$git_branch$git_status$character"
 
 [directory]
 format = "[$path]($style)"
