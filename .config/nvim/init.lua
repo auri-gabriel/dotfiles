@@ -1,4 +1,3 @@
-require("config.bootstrap")
 require("config.plugins")
 
 require("config.keymaps")

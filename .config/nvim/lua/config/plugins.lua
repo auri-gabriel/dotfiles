@@ -1,54 +1,72 @@
 vim.opt.termguicolors = true
 
-vim.cmd([[call plug#begin('~/.local/share/nvim/plugged')
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not vim.uv.fs_stat(lazypath) then
+  local lazyrepo = "https://github.com/folke/lazy.nvim.git"
+  local result = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
+  if vim.v.shell_error ~= 0 then
+    vim.api.nvim_err_writeln("Could not clone lazy.nvim:\n" .. result)
+    return
+  end
+end
+vim.opt.rtp:prepend(lazypath)
 
-Plug 'itchyny/lightline.vim'
-Plug 'dart-lang/dart-vim-plugin'
-Plug 'nvim-treesitter/nvim-treesitter', { 'do': ':TSUpdate' }
-Plug 'neovim/nvim-lspconfig'
-Plug 'hrsh7th/nvim-cmp'
-Plug 'hrsh7th/cmp-nvim-lsp'
-Plug 'hrsh7th/cmp-buffer'
-Plug 'hrsh7th/cmp-path'
-Plug 'L3MON4D3/LuaSnip'
-Plug 'saadparwaiz1/cmp_luasnip'
-Plug 'rafamadriz/friendly-snippets'
-Plug 'mfussenegger/nvim-jdtls'
-Plug 'mrcjkb/rustaceanvim'
-Plug 'stevearc/conform.nvim'
-Plug 'rcarriga/nvim-dap-ui'
-Plug 'nvim-neotest/nvim-nio'
-Plug 'mfussenegger/nvim-lint'
-Plug 'ledger/vim-ledger'
-Plug 'airblade/vim-rooter'
-Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --all' }
-Plug 'junegunn/fzf.vim'
-Plug 'tpope/vim-fugitive'
-Plug 'lewis6991/gitsigns.nvim'
-Plug 'ellisonleao/gruvbox.nvim'
-Plug 'mattn/emmet-vim'
-Plug 'tpope/vim-surround'
-Plug 'lervag/vimtex'
-Plug 'vimpostor/vim-lumen'
-Plug 'vimwiki/vimwiki'
-Plug 'junegunn/goyo.vim'
-Plug 'junegunn/limelight.vim'
-Plug 'dhruvasagar/vim-table-mode'
-Plug 'godlygeek/tabular'
-Plug 'mbbill/undotree'
-Plug 'tpope/vim-commentary'
-Plug 'norcalli/nvim-colorizer.lua'
-Plug 'airblade/vim-gitgutter'
-Plug 'metakirby5/codi.vim'
-Plug 'pangloss/vim-javascript'
-Plug 'MaxMEllon/vim-jsx-pretty'
-Plug 'jwalton512/vim-blade'
-Plug 'Yggdroot/indentLine'
-Plug 'kblin/vim-fountain'
-Plug 'digitaltoad/vim-pug'
-Plug 'nelsyeung/twig.vim'
-Plug 'mfussenegger/nvim-dap'
+require("lazy").setup({
+  { "itchyny/lightline.vim", lazy = false },
+  { "dart-lang/dart-vim-plugin", lazy = false },
+  { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate", lazy = false },
+  { "neovim/nvim-lspconfig", lazy = false },
+  { "hrsh7th/nvim-cmp", lazy = false },
+  "hrsh7th/cmp-nvim-lsp",
+  "hrsh7th/cmp-buffer",
+  "hrsh7th/cmp-path",
+  { "L3MON4D3/LuaSnip", lazy = false },
+  "saadparwaiz1/cmp_luasnip",
+  "rafamadriz/friendly-snippets",
+  { "mfussenegger/nvim-jdtls", lazy = false },
+  { "mrcjkb/rustaceanvim", version = "^6", lazy = false },
+  { "stevearc/conform.nvim", lazy = false },
+  { "rcarriga/nvim-dap-ui", lazy = false, dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" } },
+  { "mfussenegger/nvim-lint", lazy = false },
+  "ledger/vim-ledger",
+  "airblade/vim-rooter",
+  "junegunn/fzf",
+  "junegunn/fzf.vim",
+  "tpope/vim-fugitive",
+  { "lewis6991/gitsigns.nvim", lazy = false },
+  { "ellisonleao/gruvbox.nvim", lazy = false },
+  "mattn/emmet-vim",
+  "tpope/vim-surround",
+  "lervag/vimtex",
+  "vimpostor/vim-lumen",
+  "vimwiki/vimwiki",
+  "junegunn/goyo.vim",
+  "junegunn/limelight.vim",
+  "dhruvasagar/vim-table-mode",
+  "godlygeek/tabular",
+  "mbbill/undotree",
+  "tpope/vim-commentary",
+  "norcalli/nvim-colorizer.lua",
+  "airblade/vim-gitgutter",
+  "metakirby5/codi.vim",
+  "pangloss/vim-javascript",
+  "MaxMEllon/vim-jsx-pretty",
+  "jwalton512/vim-blade",
+  "Yggdroot/indentLine",
+  "kblin/vim-fountain",
+  "digitaltoad/vim-pug",
+  "nelsyeung/twig.vim",
+  { "mfussenegger/nvim-dap", lazy = false },
+}, {
+  defaults = { lazy = false },
+  install = { missing = true },
+  checker = { enabled = false },
+  change_detection = { notify = false },
+})
 
-call plug#end()
-autocmd FileType scss setl iskeyword+=@-@
-]])
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "scss",
+  callback = function()
+    vim.opt_local.iskeyword:append("@-@")
+  end,
+})
