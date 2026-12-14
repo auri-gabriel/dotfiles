@@ -1,32 +1,117 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Remove existing nvm installation
-rm -rf ~/.nvm
+set -Eeuo pipefail
 
-# Install packages from packages.txt using dnf
-sudo dnf install -y $(cat packages.txt)
+readonly SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly NVM_VERSION="v0.40.4"
 
-# Install nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
+log() {
+  printf '[install] %s\n' "$*"
+}
 
-# Load nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+die() {
+  printf '[install] error: %s\n' "$*" >&2
+  exit 1
+}
 
-# Install the latest Node.js version
-nvm install node
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
+}
 
-# Install starship
-curl -sS https://starship.rs/install.sh | bash
+run_as_root() {
+  if [[ ${EUID} -eq 0 ]]; then
+    "$@"
+  else
+    require_command sudo
+    sudo "$@"
+  fi
+}
 
-# currently using bash to install rust is not recommended and may cause errors
-# TODO find another way of installing rust
-# Install Rust using sh instead of bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+install_system_packages() {
+  local package_manager
+  local -a packages
 
-# Add Rust to the PATH
-source "$HOME/.cargo/env"
+  mapfile -t packages < <(awk '/^[[:space:]]*[^#[:space:]]/ { print $1 }' "${SCRIPT_DIR}/packages.txt")
+  ((${#packages[@]} > 0)) || die "No packages found in packages.txt"
 
-# Optional: Set starship as the default shell prompt
-echo 'eval "$(starship init bash)"' >> ~/.bashrc
+  if command -v dnf >/dev/null 2>&1; then
+    package_manager=dnf
+  elif command -v apt-get >/dev/null 2>&1; then
+    die "packages.txt uses Fedora package names; add an apt package manifest before using this installer on Debian-based systems"
+  elif command -v pacman >/dev/null 2>&1; then
+    die "packages.txt uses Fedora package names; add an Arch package manifest before using this installer on Arch-based systems"
+  else
+    die "No supported package manager found (expected dnf, apt-get, or pacman)"
+  fi
+
+  log "Installing system packages with ${package_manager}."
+  run_as_root "${package_manager}" install -y "${packages[@]}"
+}
+
+download_script() {
+  local url=$1
+  local destination=$2
+  curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 "$url" -o "$destination"
+}
+
+install_nvm() {
+  export NVM_DIR="${NVM_DIR:-${HOME}/.nvm}"
+  if [[ ! -s "${NVM_DIR}/nvm.sh" ]]; then
+    local installer
+    installer=$(mktemp)
+    log "Installing nvm ${NVM_VERSION}."
+    download_script "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" "${installer}"
+    bash "${installer}"
+    rm -f -- "${installer}"
+  fi
+
+  # shellcheck disable=SC1090
+  source "${NVM_DIR}/nvm.sh"
+  nvm install --lts
+  nvm alias default 'lts/*'
+}
+
+install_starship() {
+  command -v starship >/dev/null 2>&1 && return
+
+  local installer
+  installer=$(mktemp)
+  log "Installing Starship."
+  download_script "https://starship.rs/install.sh" "${installer}"
+  run_as_root sh "${installer}" -y
+  rm -f -- "${installer}"
+}
+
+install_rust() {
+  if command -v rustup >/dev/null 2>&1; then
+    return
+  fi
+
+  local installer
+  installer=$(mktemp)
+  log "Installing Rust with rustup."
+  download_script "https://sh.rustup.rs" "${installer}"
+  sh "${installer}" -y
+  rm -f -- "${installer}"
+}
+
+install_language_tools() {
+  local installer="${SCRIPT_DIR}/.config/nvim/scripts/install-language-tools.sh"
+  [[ -x "${installer}" ]] || die "Language-tool installer is missing or not executable: ${installer}"
+  log "Installing editor language tools."
+  "${installer}"
+}
+
+main() {
+  require_command awk
+  require_command curl
+  install_system_packages
+  install_nvm
+  install_starship
+  install_rust
+  install_language_tools
+  log "Installation complete. Start a new Bash session to load the environment."
+}
+
+main "$@"
 
