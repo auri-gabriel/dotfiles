@@ -9,6 +9,7 @@ pandoc
 zathura
 zathura-plugins-all
 alacritty
+sway
 texlive-scheme-full
 task
 timew
