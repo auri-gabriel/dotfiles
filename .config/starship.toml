@@ -3,6 +3,28 @@
 
 # Inserts a blank line between shell prompts
 add_newline = true
+command_timeout = 1000
+scan_timeout = 30
+
+format = "[$directory$git_branch$git_status$cmd_duration]($style)\\n$character"
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+format = " [$branch]($style)"
+
+[git_status]
+format = " [$all_status$ahead_behind]($style)"
+
+[cmd_duration]
+min_time = 2_000
+format = " took [$duration]($style)"
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
 
 ## Replace the '❯' symbol in the prompt with '➜'
 #[character] # The name of the module we are configuring is 'character'
