@@ -14,3 +14,11 @@ fi
 
 export GOPATH="${GOPATH:-$HOME/go}"
 export PATH="$PATH:$HOME/.pub-cache/bin"
+
+if command -v direnv >/dev/null 2>&1; then
+    eval "$(direnv hook bash)"
+fi
+
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash)"
+fi

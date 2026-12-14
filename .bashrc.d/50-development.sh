@@ -27,6 +27,7 @@ Custom helpers:
   serve [PORT]   Start a Python HTTP server (default: 8000)
   extract FILE   Extract a common archive format
   path           Print PATH entries one per line
+  devcheck       Check development tools and language servers
 
 Use 'alias' or 'declare -f NAME' for more detail.
 EOF
@@ -54,4 +55,24 @@ extract() {
         *.gz) gunzip "$1" ;;
         *) echo "Unsupported archive: $1" >&2; return 1 ;;
     esac
+}
+
+devcheck() {
+    local tool
+    local tools=(
+        nvim node npm cargo rust-analyzer rustfmt
+        typescript-language-server pyright-langserver lua-language-server
+        bash-language-server yaml-language-server clangd solargraph pug-lsp
+        prettier eslint_d ruff stylua shellcheck shfmt jdtls
+    )
+
+    printf '%-32s %s\n' "Tool" "Status"
+    printf '%-32s %s\n' "----" "------"
+    for tool in "${tools[@]}"; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            printf '%-32s %s (%s)\n' "$tool" "installed" "$(command -v "$tool")"
+        else
+            printf '%-32s %s\n' "$tool" "missing"
+        fi
+    done
 }

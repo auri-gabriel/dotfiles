@@ -58,6 +58,20 @@ install_system_packages() {
   esac
 }
 
+install_shell_tools() {
+  case "${ID:-}" in
+    fedora)
+      run_root dnf install -y zoxide direnv fzf ripgrep fd-find bat || warn "Some optional shell tools could not be installed."
+      ;;
+    debian|ubuntu)
+      run_root apt-get install -y direnv fzf ripgrep fd-find bat || warn "Some optional shell tools could not be installed."
+      ;;
+    arch)
+      run_root pacman -Sy --needed --noconfirm zoxide direnv fzf ripgrep fd bat || warn "Some optional shell tools could not be installed."
+      ;;
+  esac
+}
+
 install_node_tools() {
   command -v npm >/dev/null 2>&1 || die "npm is required to install JavaScript and TypeScript tools."
 
@@ -303,6 +317,7 @@ main() {
   [[ "${EUID}" -ne 0 ]] || warn "Running as root. User-level npm and tool installations may use root-owned paths."
 
   install_system_packages
+  install_shell_tools
   install_node_tools
   install_rust_tools
   install_python_tools
