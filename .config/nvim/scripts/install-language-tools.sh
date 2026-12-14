@@ -40,16 +40,16 @@ install_system_packages() {
 
   case "${ID:-}" in
     fedora)
-      packages=(java-25-openjdk-devel python3 curl tar gzip unzip)
+      packages=(java-25-openjdk-devel python3 python3-pip curl tar gzip unzip)
       run_root dnf install -y "${packages[@]}"
       ;;
     debian|ubuntu)
-      packages=(openjdk-25-jdk python3 curl tar gzip unzip)
+      packages=(openjdk-25-jdk python3 python3-pip curl tar gzip unzip)
       run_root apt-get update
       run_root apt-get install -y "${packages[@]}"
       ;;
     arch)
-      packages=(jdk-openjdk python curl tar gzip unzip)
+      packages=(jdk-openjdk python python-pip curl tar gzip unzip)
       run_root pacman -Sy --needed --noconfirm "${packages[@]}"
       ;;
     *)
@@ -65,6 +65,7 @@ install_node_tools() {
   npm install --global \
     typescript \
     typescript-language-server \
+    pyright \
     prettier \
     eslint_d
 }
@@ -73,23 +74,90 @@ install_rust_tools() {
   if command -v rustup >/dev/null 2>&1; then
     log "Installing Rust Analyzer and rustfmt with rustup."
     rustup component add rust-analyzer rustfmt
+  elif [[ "${ID:-}" == "fedora" ]] && run_root dnf install -y rust-analyzer rustfmt; then
+    :
+  elif [[ "${ID:-}" == "arch" ]]; then
+    run_root pacman -Sy --needed --noconfirm rust-analyzer rust
+  elif [[ "${ID:-}" == "debian" || "${ID:-}" == "ubuntu" ]]; then
+    warn "rustup is not installed. Install rustup from https://rustup.rs, then rerun this script."
+  else
+    warn "rustup is not installed. Install Rust and rust-analyzer manually."
+  fi
+
+  if command -v cargo >/dev/null 2>&1 && ! command -v stylua >/dev/null 2>&1; then
+    log "Installing StyLua with Cargo."
+    cargo install stylua --locked
+  fi
+}
+
+install_python_tools() {
+  if command -v ruff >/dev/null 2>&1; then
+    log "Ruff is already installed: $(command -v ruff)"
+  elif [[ "${ID:-}" == "fedora" ]] && run_root dnf install -y ruff; then
+    :
+  elif command -v uv >/dev/null 2>&1; then
+    log "Installing Ruff with uv."
+    uv tool install ruff
+  elif command -v pipx >/dev/null 2>&1; then
+    log "Installing Ruff with pipx."
+    pipx install ruff
+  elif command -v python3 >/dev/null 2>&1; then
+    log "Installing Ruff with pip."
+    if [[ "${ID:-}" == "fedora" ]]; then
+      python3 -m pip install --user --break-system-packages ruff
+    else
+      python3 -m pip install --user ruff
+    fi
+  else
+    warn "Could not find uv, pipx, or python3. Install Ruff manually."
+  fi
+}
+
+install_lua_language_server() {
+  if command -v lua-language-server >/dev/null 2>&1; then
+    log "Lua language server is already installed: $(command -v lua-language-server)"
     return
   fi
 
-  case "${ID:-}" in
-    fedora)
-      run_root dnf install -y rust-analyzer rustfmt
-      ;;
-    debian|ubuntu)
-      warn "rustup is not installed. Install rustup from https://rustup.rs, then rerun this script."
-      ;;
-    arch)
-      run_root pacman -Sy --needed --noconfirm rust-analyzer rust
-      ;;
-    *)
-      warn "rustup is not installed. Install Rust and rust-analyzer manually."
-      ;;
-  esac
+  if [[ "${ID:-}" == "fedora" ]] && run_root dnf install -y lua-language-server; then
+    return
+  fi
+
+  command -v curl >/dev/null 2>&1 || {
+    warn "curl is required to download the Lua language server."
+    return
+  }
+
+  local api_url="https://api.github.com/repos/LuaLS/lua-language-server/releases/latest"
+  local release asset_url asset_name temp_dir install_dir server_bin
+  release="$(curl --fail --silent --show-error --location "$api_url")" || {
+    warn "Could not read Lua language server releases."
+    return
+  }
+  asset_url="$(printf '%s\n' "$release" \
+    | grep -oE '"browser_download_url": "[^"]+linux-x64[^" ]+\.tar\.gz"' \
+    | sed -E 's/^"browser_download_url": "//; s/"$//' \
+    | head -n 1 || true)"
+  [[ -n "$asset_url" ]] || {
+    warn "Could not find a Linux x64 Lua language server release."
+    return
+  }
+
+  asset_name="$(basename "$asset_url")"
+  temp_dir="$(mktemp -d)"
+  trap 'rm -rf "$temp_dir"' RETURN
+  install_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/lua-language-server"
+  log "Installing the Lua language server under ${install_dir}."
+  mkdir -p "$install_dir" "$local_bin"
+  curl --fail --silent --show-error --location "$asset_url" -o "${temp_dir}/${asset_name}"
+  tar -xzf "${temp_dir}/${asset_name}" -C "$install_dir"
+  server_bin="$(find "$install_dir" -type f -name lua-language-server | head -n 1 || true)"
+  if [[ -n "$server_bin" ]]; then
+    chmod +x "$server_bin"
+    ln -sfn "$server_bin" "${local_bin}/lua-language-server"
+  else
+    warn "Lua language server was extracted, but its executable was not found."
+  fi
 }
 
 install_jdtls() {
@@ -197,6 +265,8 @@ main() {
   install_system_packages
   install_node_tools
   install_rust_tools
+  install_python_tools
+  install_lua_language_server
   install_jdtls
   install_google_java_format
 

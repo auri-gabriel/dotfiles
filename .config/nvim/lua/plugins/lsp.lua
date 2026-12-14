@@ -36,9 +36,42 @@ local function enable(server, config)
   vim.lsp.enable(server)
 end
 
-local has_ts_config = #vim.api.nvim_get_runtime_file("lsp/ts_ls.lua", true) > 0
-if has_ts_config and vim.fn.executable("typescript-language-server") == 1 then
+local function has_server_config(server)
+  return #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", true) > 0
+end
+
+if has_server_config("ts_ls") and vim.fn.executable("typescript-language-server") == 1 then
   enable("ts_ls")
+end
+
+if has_server_config("lua_ls") and vim.fn.executable("lua-language-server") == 1 then
+  enable("lua_ls", {
+    settings = {
+      Lua = {
+        runtime = { version = "LuaJIT" },
+        diagnostics = { globals = { "vim" } },
+        workspace = {
+          checkThirdParty = false,
+          library = vim.api.nvim_get_runtime_file("", true),
+        },
+        telemetry = { enable = false },
+      },
+    },
+  })
+end
+
+if has_server_config("pyright") and vim.fn.executable("pyright-langserver") == 1 then
+  enable("pyright", {
+    settings = {
+      python = {
+        analysis = {
+          autoSearchPaths = true,
+          diagnosticMode = "workspace",
+          useLibraryCodeForTypes = true,
+        },
+      },
+    },
+  })
 end
 
 return {

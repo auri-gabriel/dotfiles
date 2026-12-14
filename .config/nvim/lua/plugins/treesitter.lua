@@ -1,5 +1,5 @@
 local languages = {
-  "bash", "javascript", "typescript", "tsx", "json", "java", "rust",
+  "bash", "javascript", "typescript", "tsx", "json", "java", "rust", "python",
   "toml", "yaml", "markdown", "markdown_inline", "lua", "vim", "vimdoc",
 }
 

@@ -14,6 +14,8 @@ conform.setup({
     markdown = { "prettier", stop_after_first = true },
     rust = { "rustfmt" },
     java = { "google-java-format", stop_after_first = true },
+    python = { "ruff_format", stop_after_first = true },
+    lua = { "stylua" },
   },
   format_on_save = function(bufnr)
     if vim.b[bufnr].disable_autoformat then
