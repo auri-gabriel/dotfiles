@@ -1,12 +1,12 @@
 # Get editor completions based on the config schema
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Inserts a blank line between shell prompts
-add_newline = true
+# Keep the interactive prompt compact. Readline provides the vi mode marker.
+add_newline = false
 command_timeout = 1000
 scan_timeout = 30
 
-format = "[$directory$git_branch$git_status$cmd_duration]($style)\n$character"
+format = "[$directory$git_branch$git_status$cmd_duration]($style) $character "
 
 [directory]
 truncation_length = 3
