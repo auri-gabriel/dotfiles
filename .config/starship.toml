@@ -8,8 +8,8 @@ command_timeout = 1000
 scan_timeout = 30
 
 # Keep the command input on the left and move context to the right.
-format = "$character"
-right_format = "$directory$git_branch$git_status$cmd_duration"
+format = "$cmd_duration$line_break$character"
+right_format = "$directory$git_branch$git_status"
 
 [directory]
 format = "[$path]($style)"
