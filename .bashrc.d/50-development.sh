@@ -7,6 +7,31 @@ path() {
     tr ':' '\n' <<< "$PATH"
 }
 
+help() {
+    if (( $# > 0 )); then
+        builtin help "$@"
+        return
+    fi
+
+    cat <<'EOF'
+Custom aliases:
+  v              Open Neovim
+  gst            Show Git status
+  lg             Show the Git graph
+  zola           Run Zola through Flatpak
+  sail           Run Laravel Sail
+
+Custom helpers:
+  mkcd DIR       Create DIR and enter it
+  croot          Change to the Git repository root
+  serve [PORT]   Start a Python HTTP server (default: 8000)
+  extract FILE   Extract a common archive format
+  path           Print PATH entries one per line
+
+Use 'alias' or 'declare -f NAME' for more detail.
+EOF
+}
+
 croot() {
     local root
     root="$(git rev-parse --show-toplevel 2>/dev/null)" || return
