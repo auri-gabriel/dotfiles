@@ -12,12 +12,10 @@ Before you start, make sure you have [Neovim](https://neovim.io/) installed on y
 
 `git clone https://github.com/auri-gabriel/neovim-config.git ~/.config/nvim`
 
-2. Open Neovim and run the following command:
+2. Open Neovim. The configuration bootstraps `lazy.nvim` and installs the
+   plugins listed in `lua/config/plugins.lua` automatically.
 
-`:PlugInstall`
-
-
-This will install all plugins listed in the `lua/config/plugins.lua` file.
+Use `:Lazy` to inspect plugin status and `:Lazy sync` to update plugins.
 
 After installing the plugins, run `:TreesitterInstallRecommended` to install the
 Tree-sitter parsers used by this configuration.
@@ -54,7 +52,7 @@ Feel free to use this repository as a starting point for your own Neovim setup. 
 ## Acknowledgements
 
 - [Neovim](https://neovim.io/) - A refactor of Vim
-- [vim-plug](https://github.com/junegunn/vim-plug) - A minimalist Vim plugin manager
+- [lazy.nvim](https://github.com/folke/lazy.nvim) - A modern Neovim plugin manager
 
 ## Contributing
 
