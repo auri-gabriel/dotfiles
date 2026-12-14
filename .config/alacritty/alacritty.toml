@@ -3,9 +3,6 @@
 blinking = "Off"
 shape = "Block"
 
-[env]
-TERM = "alacritty"
-
 [font]
 size = 14.0
 
@@ -26,8 +23,21 @@ x = 0
 y = 4
 
 [terminal.shell]
-args = ["-l", "-c", "tmux attach || tmux"]
+args = ["-l", "-c", "exec \"$HOME/.config/alacritty/start.sh\""]
 program = "/usr/bin/bash"
+
+[terminal]
+osc52 = "OnlyCopy"
+
+[scrolling]
+history = 50000
+multiplier = 3
+
+[selection]
+save_to_clipboard = true
+
+[mouse]
+hide_when_typing = true
 
 [window]
 decorations = "full"
@@ -42,7 +52,14 @@ y = 4
 live_config_reload = true
 
 import = [
-    "~/.config/alacritty/themes/themes/gruvbox_dark.toml"
+    "~/.config/alacritty/gruvbox_dark.toml"
 ]
 
-[terminal]
+[keyboard]
+bindings = [
+    { key = "N", mods = "Control|Shift", action = "CreateNewWindow" },
+    { key = "F", mods = "Control|Shift", action = "ToggleFullscreen" },
+    { key = "L", mods = "Control|Shift", action = "ClearLogNotice" },
+    { key = "K", mods = "Control|Shift", action = "ClearHistory" },
+    { key = "Space", mods = "Control|Shift", action = "ToggleViMode" },
+]
