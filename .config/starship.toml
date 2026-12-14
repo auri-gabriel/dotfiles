@@ -5,14 +5,14 @@ add_newline = true
 command_timeout = 1000
 scan_timeout = 30
 
-format = "[$directory$git_branch$git_status$cmd_duration]($style)\n$character"
+format = "$directory$git_branch$git_status$cmd_duration$line_break$character"
 
 [directory]
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
-format = " [$branch]($style)"
+format = " on [$branch]($style)"
 
 [git_status]
 format = " [$all_status$ahead_behind]($style)"
