@@ -19,6 +19,16 @@ Before you start, make sure you have [Neovim](https://neovim.io/) installed on y
 
 This will install all plugins listed in the `lua/config/plugins.lua` file.
 
+After installing the plugins, run `:TreesitterInstallRecommended` to install the
+Tree-sitter parsers used by this configuration.
+
+Language tooling is loaded when its executable is available on `PATH`:
+
+- JavaScript and TypeScript: `typescript-language-server`
+- Java: `jdtls` and Java 21 or later
+- Rust: `rust-analyzer`, `cargo`, and `rustfmt`
+- Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`
+
 ## Customization
 
 Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
