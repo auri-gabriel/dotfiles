@@ -19,6 +19,7 @@
 !.config/i3/**
 !.config/nvim/
 !.config/nvim/**
+.config/nvim/nvim.log
 !.config/polybar/
 !.config/polybar/**
 !.config/starship.toml
