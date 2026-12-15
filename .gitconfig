@@ -2,6 +2,7 @@
 	editor = nvim
     autocrlf = input
     whitespace = trailing-space,space-before-tab,indent-with-non-tab
+	pager = delta
 [user]
 	email = ririmello.a@gmail.com
 	name = Auri Gabriel
@@ -18,3 +19,7 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !/usr/bin/gh auth git-credential
+[delta]
+	syntax-theme = gruvbox-dark
+	line-numbers = true
+	dark = true
