@@ -48,6 +48,21 @@ Language tooling is loaded when its executable is available on `PATH`:
 
 Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
 
+## Software engineering workflow
+
+- `\lf`: format the current buffer.
+- `\xx`: toggle diagnostics with Trouble.
+- `[d` and `]d`: move to the previous or next diagnostic.
+- `\tn`: run the nearest test; `\tf`: run tests in the current file; `\tt`: toggle the test summary.
+- `\or`: run a project task with Overseer; `\ot`: toggle the task list.
+- `:ProjectCheck`: run the detected project test command in a terminal split.
+- `-`: open the Oil file browser.
+- `\ss` and `\sr`: save and restore a project session.
+- `\gd`: open a Git diff; `\gh`: open file history.
+- `:checkhealth`: inspect Neovim and plugin health.
+
+Test adapters and debugger configurations activate only when their external tools are installed. Use `:Lazy sync` after changing the plugin list.
+
 ## Acknowledgements
 
 - [Neovim](https://neovim.io/) - A refactor of Vim

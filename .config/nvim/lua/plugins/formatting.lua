@@ -27,10 +27,14 @@ conform.setup({
   end,
 })
 
-vim.api.nvim_create_user_command("FormatDisable", function(args)
-  vim.b[args.buf].disable_autoformat = true
+vim.keymap.set("n", "<leader>lf", function()
+  conform.format({ async = true, lsp_format = "fallback" })
+end, { silent = true, desc = "Format buffer" })
+
+vim.api.nvim_create_user_command("FormatDisable", function()
+  vim.b[vim.api.nvim_get_current_buf()].disable_autoformat = true
 end, { desc = "Disable format on save for this buffer" })
 
-vim.api.nvim_create_user_command("FormatEnable", function(args)
-  vim.b[args.buf].disable_autoformat = false
+vim.api.nvim_create_user_command("FormatEnable", function()
+  vim.b[vim.api.nvim_get_current_buf()].disable_autoformat = false
 end, { desc = "Enable format on save for this buffer" })

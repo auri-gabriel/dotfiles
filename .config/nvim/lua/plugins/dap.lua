@@ -22,3 +22,38 @@ map("n", "<F7>", dap.continue, { silent = true, desc = "Debug continue" })
 map("n", "<F8>", dap.step_over, { silent = true, desc = "Debug step over" })
 map("n", "<F9>", dap.toggle_breakpoint, { silent = true, desc = "Toggle breakpoint" })
 map("n", "<leader>du", dapui and dapui.toggle or dap.continue, { silent = true, desc = "Toggle debug UI" })
+
+if vim.fn.executable("debugpy-adapter") == 1 then
+  dap.adapters.python = { type = "executable", command = "debugpy-adapter" }
+  dap.configurations.python = {
+    {
+      type = "python",
+      request = "launch",
+      name = "Launch current file",
+      program = "${file}",
+      pythonPath = function() return vim.fn.exepath("python3") ~= "" and vim.fn.exepath("python3") or "python" end,
+    },
+  }
+end
+
+local codelldb = vim.fn.exepath("codelldb")
+if codelldb ~= "" then
+  dap.adapters.codelldb = {
+    type = "server",
+    port = "${port}",
+    executable = { command = codelldb, args = { "--port", "${port}" } },
+  }
+  local native_configuration = {
+    name = "Launch executable",
+    type = "codelldb",
+    request = "launch",
+    program = function()
+      return vim.fn.input("Executable: ", vim.fn.getcwd() .. "/", "file")
+    end,
+    cwd = "${workspaceFolder}",
+    stopOnEntry = false,
+  }
+  dap.configurations.c = { native_configuration }
+  dap.configurations.cpp = { native_configuration }
+  dap.configurations.rust = { native_configuration }
+end
