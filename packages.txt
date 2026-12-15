@@ -18,8 +18,8 @@ feh
 light
 i3lock
 xss-lock
-dex
-NetworkManager-applet
+dex-autostart
+network-manager-applet
 pulseaudio-utils
 xclip
 xorg-x11-xkb-utils
