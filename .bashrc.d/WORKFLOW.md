@@ -54,7 +54,7 @@ Bash files, .gitconfig, nvim directory, base revision and an installed file list
 Check `git -C ~ status` and save later edits first. From the home repository run
 
 ```bash
-git -C ~ revert 6de7bbf 53a7c4b bd392d3
+git -C ~ revert 243989c 6de7bbf 53a7c4b bd392d3
 ```
 
 This keeps the guide. To also disable the local installations, review the manifest
