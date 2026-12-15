@@ -31,3 +31,4 @@ pass
 libinput
 gcc
 inotify-tools
+git-delta
