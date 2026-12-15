@@ -8,12 +8,12 @@ dlogs() {
 
 gbr() {
     git for-each-ref --format='%(refname:short)' refs/heads refs/remotes |
-        fzf --preview 'git log -20 --oneline {} --'
+	fzf --preview 'git log -20 --oneline {} --'
 }
 
 gcof() {
     local entry
     entry=$(git log --format='%h %s' | fzf --no-sort \
-        --preview 'git show --color=always --stat {1}') || return
+	--preview 'git show --color=always --stat {1}') || return
     git show "${entry%% *}"
 }

@@ -14,7 +14,7 @@ alias yamlpp='yq .'
 vf() {
     local file
     IFS= read -r -d '' file < <(
-        fd -0 -t f | fzf --read0 --print0 --preview 'bat --color=always --line-range=:300 -- {}'
+	fd -0 -t f | fzf --read0 --print0 --preview 'bat --color=always --line-range=:300 -- {}'
     ) || return
     nvim -- "$file"
 }
@@ -23,11 +23,11 @@ vf() {
 vs() {
     local file line rest
     IFS=$'\t' read -r file line rest < <(
-        rg --json -S -e "${1:-.}" . |
-            jq -r 'select(.type=="match") | .data | select(.path.text != null) |
-                .path.text + "\t" + ([.line_number, .lines.text] | @tsv)' |
-            fzf --delimiter=$'\t' --preview 'bat --color=always -n -H {2} -- {1}' \
-                --preview-window='+{2}-/2'
+	rg --json -S -e "${1:-.}" . |
+	    jq -r 'select(.type=="match") | .data | select(.path.text != null) |
+		.path.text + "\t" + ([.line_number, .lines.text] | @tsv)' |
+	    fzf --delimiter=$'\t' --preview 'bat --color=always -n -H {2} -- {1}' \
+		--preview-window='+{2}-/2'
     ) || return
     nvim "+$line" -- "$file"
 }
@@ -35,6 +35,6 @@ vs() {
 proj() {
     local dir
     dir=$({ zoxide query -l; fd --no-ignore-parent -t d -d 1 . "$HOME/Projects" "$HOME/Learning"; } |
-        awk '{sub(/\/$/,"")} NF && !seen[$0]++' | fzf --no-sort) || return
+	awk '{sub(/\/$/,"")} NF && !seen[$0]++' | fzf --no-sort) || return
     cd -- "$dir"
 }
