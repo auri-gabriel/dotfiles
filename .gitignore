@@ -81,3 +81,5 @@
 !.fonts/Inter-ThinItalic.otf
 !.fonts/Inter-V.ttf
 !.fonts/NotoColorEmoji-Regular.ttf
+
+/.config/nvim/lazy-lock.json
