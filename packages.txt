@@ -32,3 +32,4 @@ libinput
 gcc
 inotify-tools
 git-delta
+ShellCheck
