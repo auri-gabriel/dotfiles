@@ -27,6 +27,72 @@ local function project_root()
   }) or vim.fn.getcwd()
 end
 
+local function current_script_path()
+  local path = vim.fn.expand("%:p")
+  if path == "" or vim.bo.buftype ~= "" then
+    vim.notify("The current buffer is not a file", vim.log.levels.ERROR)
+    return
+  end
+
+  if vim.fn.filereadable(path) ~= 1 then
+    vim.notify("The current file does not exist: " .. path, vim.log.levels.ERROR)
+    return
+  end
+
+  local first_line = vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] or ""
+  if not first_line:match("^#!%s*%S+") then
+    vim.notify("The current file does not have a shebang", vim.log.levels.ERROR)
+    return
+  end
+
+  return path
+end
+
+local function make_current_script_executable()
+  vim.cmd("write")
+  local path = current_script_path()
+  if not path then
+    return
+  end
+
+  local result = vim.system({ "chmod", "+x", path }):wait()
+  if result.code ~= 0 then
+    vim.notify(result.stderr ~= "" and result.stderr or "chmod failed", vim.log.levels.ERROR)
+    return
+  end
+
+  vim.notify("Executable: " .. path)
+end
+
+local function run_current_script()
+  vim.cmd("write")
+  local path = current_script_path()
+  if not path then
+    return
+  end
+
+  local chmod_result = vim.system({ "chmod", "+x", path }):wait()
+  if chmod_result.code ~= 0 then
+    vim.notify(chmod_result.stderr ~= "" and chmod_result.stderr or "chmod failed", vim.log.levels.ERROR)
+    return
+  end
+
+  vim.cmd("botright 15split")
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_win_set_buf(0, buffer)
+  vim.api.nvim_buf_set_name(buffer, "Run " .. vim.fn.fnamemodify(path, ":t"))
+  vim.fn.termopen({ path }, { cwd = vim.fn.fnamemodify(path, ":h") })
+  vim.cmd("startinsert")
+end
+
+vim.api.nvim_create_user_command("MakeCurrentScriptExecutable", make_current_script_executable, {
+  desc = "Save the current shebang file and make it executable",
+})
+
+vim.api.nvim_create_user_command("RunCurrentScript", run_current_script, {
+  desc = "Save, make executable, and run the current shebang file",
+})
+
 local function project_check_command(root)
   if vim.fn.filereadable(root .. "/package.json") == 1 then
     return "npm test"

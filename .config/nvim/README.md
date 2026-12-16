@@ -51,6 +51,8 @@ Feel free to use this repository as a starting point for your own Neovim setup. 
 ## Software engineering workflow
 
 - `\lf`: format the current buffer.
+- `\x`: save the current shebang file and make it executable.
+- `\r`: save, make executable, and run the current shebang file in a terminal split.
 - `\xx`: toggle diagnostics with Trouble.
 - `[d` and `]d`: move to the previous or next diagnostic.
 - `\tn`: run the nearest test; `\tf`: run tests in the current file; `\tt`: toggle the test summary.
