@@ -233,9 +233,9 @@ install_jdtls() {
   }
 
   version="$(printf '%s\n' "$index" \
-    | grep -oE 'href="[0-9]+\.[0-9]+\.[0-9]+/"' \
-    | sed -E 's/^href="//; s#/$##' \
-    | sort -V \
+    | grep -oE 'href="[^"]*[0-9]+\.[0-9]+\.[0-9]+/?"' \
+    | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' \
+    | sort -Vu \
     | tail -n 1 || true)"
 
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
@@ -249,8 +249,8 @@ install_jdtls() {
   }
 
   archive="$(printf '%s\n' "$index" \
-    | grep -oE 'href="[^"]+\.tar\.gz"' \
-    | sed -E 's/^href="//; s/"$//' \
+    | grep -oE 'href="[^"]*jdt-language-server[^" ]+\.tar\.gz"' \
+    | sed -E 's/^href="//; s/"$//; s#.*/##' \
     | grep 'jdt-language-server' \
     | head -n 1 || true)"
 

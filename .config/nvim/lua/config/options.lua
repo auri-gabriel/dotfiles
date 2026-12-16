@@ -6,3 +6,7 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.opt.wrap = false
+
+vim.opt.wildignore:append({
+  "**/target/**",
+})

@@ -60,12 +60,13 @@ end
 local session_ok, session = pcall(require, "auto-session")
 if session_ok then
   session.setup({
-    auto_restore_enabled = false,
-    auto_session_suppress_dirs = { "/", vim.fn.expand("~") },
+    auto_restore = false,
+    legacy_cmds = false,
+    suppressed_dirs = { "/", vim.fn.expand("~") },
   })
-  map("n", "<leader>ss", "<cmd>SessionSave<cr>", "Save project session")
-  map("n", "<leader>sr", "<cmd>SessionRestore<cr>", "Restore project session")
-  map("n", "<leader>sd", "<cmd>SessionDelete<cr>", "Delete project session")
+  map("n", "<leader>qs", "<cmd>AutoSession save<cr>", "Save project session")
+  map("n", "<leader>qr", "<cmd>AutoSession restore<cr>", "Restore project session")
+  map("n", "<leader>qd", "<cmd>AutoSession delete<cr>", "Delete project session")
 end
 
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", "Open Git diff")

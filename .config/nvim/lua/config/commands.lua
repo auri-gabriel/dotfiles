@@ -123,3 +123,14 @@ vim.api.nvim_create_user_command("ProjectCheck", function()
   vim.fn.termopen(command, { cwd = root })
   vim.cmd("startinsert")
 end, { desc = "Run the project test command" })
+
+vim.api.nvim_create_user_command("ServiceRoot", function()
+  local root = vim.fs.root(0, { "pom.xml", "mvnw", "build.gradle", "gradlew" })
+  if not root then
+    vim.notify("No service project found from the current buffer", vim.log.levels.WARN)
+    return
+  end
+
+  vim.cmd("tcd " .. vim.fn.fnameescape(root))
+  vim.notify("Service root: " .. root)
+end, { desc = "Set the current service as the tab root" })
