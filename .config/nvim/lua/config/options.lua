@@ -6,6 +6,9 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.opt.wrap = false
+vim.opt.foldenable = true
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
 vim.opt.wildignore:append({
   "**/target/**",
