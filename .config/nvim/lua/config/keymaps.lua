@@ -15,5 +15,4 @@ map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], op
 map("v", "J", ":m '>+1<CR>gv=gv", opts)
 map("v", "K", ":m '<-2<CR>gv=gv", opts)
 map("n", "<leader>x", "<cmd>MakeCurrentScriptExecutable<cr>", opts)
-map("n", "<leader>r", "<cmd>RunCurrentScript<cr>", opts)
-map("n", "<leader><leader>", ':so <C-R>=expand("%")<CR><CR>', opts)
+map("n", "<leader>p", "<cmd>RunCurrentScript<cr>", opts)

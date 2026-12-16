@@ -50,17 +50,17 @@ Feel free to use this repository as a starting point for your own Neovim setup. 
 
 ## Software engineering workflow
 
-- `\lf`: format the current buffer.
-- `\x`: save the current shebang file and make it executable.
-- `\r`: save, make executable, and run the current shebang file in a terminal split.
-- `\xx`: toggle diagnostics with Trouble.
+- `<Space>lf`: format the current buffer.
+- `<Space>x`: save the current shebang file and make it executable.
+- `<Space>p`: save and run the current executable shebang file in a terminal split.
+- `<Space>xx`: toggle diagnostics with Trouble.
 - `[d` and `]d`: move to the previous or next diagnostic.
-- `\tn`: run the nearest test; `\tf`: run tests in the current file; `\tt`: toggle the test summary.
-- `\or`: run a project task with Overseer; `\ot`: toggle the task list.
+- `<Space>tn`: run the nearest test; `<Space>tf`: run tests in the current file; `<Space>tt`: toggle the test summary.
+- `<Space>or`: run a project task with Overseer; `<Space>ot`: toggle the task list.
 - `:ProjectCheck`: run the detected project test command in a terminal split.
 - `-`: open the Oil file browser.
-- `\ss` and `\sr`: save and restore a project session.
-- `\gd`: open a Git diff; `\gh`: open file history.
+- `<Space>ss` and `<Space>sr`: save and restore a project session.
+- `<Space>gd`: open a Git diff; `<Space>gh`: open file history.
 - `:checkhealth`: inspect Neovim and plugin health.
 
 Test adapters and debugger configurations activate only when their external tools are installed. Use `:Lazy sync` after changing the plugin list.

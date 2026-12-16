@@ -71,9 +71,8 @@ local function run_current_script()
     return
   end
 
-  local chmod_result = vim.system({ "chmod", "+x", path }):wait()
-  if chmod_result.code ~= 0 then
-    vim.notify(chmod_result.stderr ~= "" and chmod_result.stderr or "chmod failed", vim.log.levels.ERROR)
+  if vim.fn.executable(path) ~= 1 then
+    vim.notify("The current file is not executable; use <leader>x first", vim.log.levels.ERROR)
     return
   end
 
@@ -90,7 +89,7 @@ vim.api.nvim_create_user_command("MakeCurrentScriptExecutable", make_current_scr
 })
 
 vim.api.nvim_create_user_command("RunCurrentScript", run_current_script, {
-  desc = "Save, make executable, and run the current shebang file",
+  desc = "Save and run the current executable shebang file",
 })
 
 local function project_check_command(root)
