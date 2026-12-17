@@ -50,7 +50,6 @@ Language tooling is loaded when its executable is available on `PATH`:
 - HTML, CSS, and JSON: VS Code language servers
 - PHP: `intelephense`
 - C and C++: `clangd`
-- Ruby: `solargraph`
 - Pug: `pug-lsp`
 - ESLint: `eslint_d` and the ESLint language server
 - Optional prose checking: `ltex-ls-plus`

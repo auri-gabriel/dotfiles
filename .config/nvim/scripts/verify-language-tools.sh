@@ -25,7 +25,6 @@ declare -A tools=(
   [intelephense]='PHP language server'
   [eslint_d]='ESLint language server dependency'
   [clangd]='C/C++ language server'
-  [solargraph]='Ruby language server'
   [pug-lsp]='Pug language server'
   [lua-language-server]='Lua language server'
   [ltex-ls-plus]='LTeX language server'

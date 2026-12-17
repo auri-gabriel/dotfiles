@@ -158,29 +158,6 @@ install_python_tools() {
   fi
 }
 
-install_ruby_tools() {
-  if ! command -v gem >/dev/null 2>&1; then
-    warn "RubyGems is not installed. Install Ruby, then rerun this script for Solargraph."
-    return
-  fi
-
-  if ! command -v solargraph >/dev/null 2>&1; then
-    log "Installing Solargraph with RubyGems."
-    gem install --user-install solargraph
-    local gem_bin
-    gem_bin="$(gem environment user_gemhome)/bin/solargraph"
-    if [[ -x "$gem_bin" ]]; then
-      mkdir -p "$local_bin"
-      ln -sfn "$gem_bin" "${local_bin}/solargraph"
-    fi
-  fi
-  if command -v solargraph >/dev/null 2>&1; then
-    solargraph download-core || warn "Solargraph core documentation could not be downloaded."
-  elif [[ -x "${local_bin}/solargraph" ]]; then
-    "${local_bin}/solargraph" download-core || warn "Solargraph core documentation could not be downloaded."
-  fi
-}
-
 install_pug_tools() {
   if command -v pug-lsp >/dev/null 2>&1; then
     return
@@ -399,7 +376,6 @@ main() {
   install_node_tools
   install_rust_tools
   install_python_tools
-  install_ruby_tools
   install_pug_tools
   install_ltex_language_server
   install_lua_language_server
