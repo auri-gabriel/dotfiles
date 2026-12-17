@@ -26,9 +26,23 @@ Install the external language tools with:
 ./scripts/install-language-tools.sh
 ```
 
+The installer updates user-level tools to their latest releases. It installs
+system packages with the distribution package manager. If root access is not
+available, install the system packages separately and run:
+
+```sh
+SKIP_SYSTEM_PACKAGES=1 ./scripts/install-language-tools.sh
+```
+
+Verify the executable tools with:
+
+```sh
+./scripts/verify-language-tools.sh
+```
+
 Language tooling is loaded when its executable is available on `PATH`:
 
-- JavaScript and TypeScript: `typescript-language-server`
+- JavaScript and TypeScript: TypeScript's native `tsc --lsp` server
 - Lua: `lua-language-server`
 - Python: `pyright-langserver` and `ruff`
 - Bash: `bash-language-server`, `shellcheck`, and `shfmt`
@@ -39,7 +53,7 @@ Language tooling is loaded when its executable is available on `PATH`:
 - Ruby: `solargraph`
 - Pug: `pug-lsp`
 - ESLint: `eslint_d` and the ESLint language server
-- Optional prose checking: `ltex-ls` or `ltex-ls-plus`
+- Optional prose checking: `ltex-ls-plus`
 - Java: `jdtls` and Java 25 or later
 - Rust: `rust-analyzer`, `cargo`, and `rustfmt`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`
@@ -51,6 +65,8 @@ Feel free to use this repository as a starting point for your own Neovim setup. 
 ## Software engineering workflow
 
 - `<Space>lf`: format the current buffer.
+- `<Space>ca`: show LSP code actions for the current location.
+- `K`: show LSP hover documentation.
 - `<Space>x`: save the current shebang file and make it executable.
 - `<Space>p`: save and run the current executable shebang file in a terminal split.
 - `<Space>xx`: toggle diagnostics with Trouble.

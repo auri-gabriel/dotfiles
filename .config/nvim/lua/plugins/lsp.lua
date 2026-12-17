@@ -42,8 +42,8 @@ local function has_server_config(server)
   return #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", true) > 0
 end
 
-if has_server_config("ts_ls") and vim.fn.executable("typescript-language-server") == 1 then
-  enable("ts_ls")
+if has_server_config("tsc") and vim.fn.executable("tsc") == 1 then
+  enable("tsc")
 end
 
 if has_server_config("lua_ls") and vim.fn.executable("lua-language-server") == 1 then

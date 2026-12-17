@@ -7,10 +7,12 @@ if [[ -r /etc/os-release ]]; then
   source /etc/os-release
 fi
 
-readonly script_name="$(basename "$0")"
+script_name="$(basename "$0")"
+readonly script_name
 readonly local_bin="${HOME}/.local/bin"
 readonly jdtls_root="${XDG_DATA_HOME:-${HOME}/.local/share}/jdtls"
 readonly java_format_root="${XDG_DATA_HOME:-${HOME}/.local/share}/google-java-format"
+readonly ltex_root="${XDG_DATA_HOME:-${HOME}/.local/share}/ltex-ls-plus"
 
 log() {
   printf '[%s] %s\n' "$script_name" "$*"
@@ -38,18 +40,23 @@ run_root() {
 install_system_packages() {
   local packages=()
 
+  if [[ "${SKIP_SYSTEM_PACKAGES:-0}" == "1" ]]; then
+    warn "Skipping system packages because SKIP_SYSTEM_PACKAGES=1."
+    return
+  fi
+
   case "${ID:-}" in
     fedora)
-      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck shfmt clang-tools-extra git make gawk curl tar gzip unzip)
+      packages=(java-25-openjdk-devel python3 python3-pip ShellCheck clang-tools-extra golang git make gawk curl tar gzip unzip)
       run_root dnf install -y "${packages[@]}"
       ;;
     debian|ubuntu)
-      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt clangd git make gawk curl tar gzip unzip)
+      packages=(openjdk-25-jdk python3 python3-pip shellcheck shfmt clangd golang git make gawk curl tar gzip unzip)
       run_root apt-get update
       run_root apt-get install -y "${packages[@]}"
       ;;
     arch)
-      packages=(jdk-openjdk python python-pip shellcheck shfmt clang git make gawk curl tar gzip unzip)
+      packages=(jdk-openjdk python python-pip shellcheck shfmt clang go git make gawk curl tar gzip unzip)
       run_root pacman -Sy --needed --noconfirm "${packages[@]}"
       ;;
     *)
@@ -59,6 +66,11 @@ install_system_packages() {
 }
 
 install_shell_tools() {
+  if [[ "${SKIP_SYSTEM_PACKAGES:-0}" == "1" ]]; then
+    warn "Skipping optional shell tools because SKIP_SYSTEM_PACKAGES=1."
+    return
+  fi
+
   case "${ID:-}" in
     fedora)
       run_root dnf install -y zoxide direnv fzf ripgrep fd-find bat || warn "Some optional shell tools could not be installed."
@@ -75,10 +87,9 @@ install_shell_tools() {
 install_node_tools() {
   command -v npm >/dev/null 2>&1 || die "npm is required to install JavaScript and TypeScript tools."
 
-  log "Installing TypeScript language server and formatters with npm."
+  log "Installing TypeScript native LSP and Node-based language tools with npm."
   npm install --global \
     typescript \
-    typescript-language-server \
     pyright \
     bash-language-server \
     yaml-language-server \
@@ -86,6 +97,21 @@ install_node_tools() {
     intelephense \
     prettier \
     eslint_d
+}
+
+install_shfmt() {
+  if command -v shfmt >/dev/null 2>&1; then
+    log "shfmt is already installed: $(command -v shfmt)"
+    return
+  fi
+
+  if command -v go >/dev/null 2>&1; then
+    log "Installing shfmt with Go."
+    mkdir -p "$local_bin"
+    GOBIN="$local_bin" go install mvdan.cc/sh/v3/cmd/shfmt@latest
+  else
+    warn "Go is not installed. Install Go, then rerun this script for shfmt."
+  fi
 }
 
 install_rust_tools() {
@@ -111,7 +137,8 @@ install_rust_tools() {
 install_python_tools() {
   if command -v ruff >/dev/null 2>&1; then
     log "Ruff is already installed: $(command -v ruff)"
-  elif [[ "${ID:-}" == "fedora" ]] && run_root dnf install -y ruff; then
+  elif [[ "${SKIP_SYSTEM_PACKAGES:-0}" != "1" && "${ID:-}" == "fedora" ]] \
+    && run_root dnf install -y ruff; then
     :
   elif command -v uv >/dev/null 2>&1; then
     log "Installing Ruff with uv."
@@ -140,7 +167,8 @@ install_ruby_tools() {
   if ! command -v solargraph >/dev/null 2>&1; then
     log "Installing Solargraph with RubyGems."
     gem install --user-install solargraph
-    local gem_bin="$(gem environment user_gemhome)/bin/solargraph"
+    local gem_bin
+    gem_bin="$(gem environment user_gemhome)/bin/solargraph"
     if [[ -x "$gem_bin" ]]; then
       mkdir -p "$local_bin"
       ln -sfn "$gem_bin" "${local_bin}/solargraph"
@@ -167,13 +195,62 @@ install_pug_tools() {
   fi
 }
 
+install_ltex_language_server() {
+  command -v curl >/dev/null 2>&1 || {
+    warn "curl is required to download LTeX LS Plus."
+    return
+  }
+
+  local api_url="https://api.github.com/repos/ltex-plus/ltex-ls-plus/releases/latest"
+  local release asset_url asset_name version temp_dir install_dir server_bin
+  release="$(curl --fail --silent --show-error --location "$api_url")" || {
+    warn "Could not read LTeX LS Plus releases."
+    return
+  }
+  asset_url="$(printf '%s\n' "$release" \
+    | grep -oE '"browser_download_url": "[^"]+linux-x64[^" ]*\.tar\.gz"' \
+    | sed -E 's/^"browser_download_url": "//; s/"$//' \
+    | head -n 1 || true)"
+  [[ -n "$asset_url" ]] || {
+    warn "Could not find a Linux x64 LTeX LS Plus release."
+    return
+  }
+
+  asset_name="$(basename "$asset_url")"
+  version="${asset_name#ltex-ls-plus-}"
+  version="${version%-linux-x64.tar.gz}"
+  temp_dir="$(mktemp -d)"
+  install_dir="${ltex_root}/${version}"
+
+  if [[ -x "${install_dir}/bin/ltex-ls-plus" ]]; then
+    log "LTeX LS Plus ${version} is already installed."
+    ln -sfn "${install_dir}/bin/ltex-ls-plus" "${local_bin}/ltex-ls-plus"
+    rm -rf "$temp_dir"
+    return
+  fi
+
+  log "Installing LTeX LS Plus ${version}."
+  mkdir -p "$install_dir" "$local_bin"
+  curl --fail --silent --show-error --location "$asset_url" -o "${temp_dir}/${asset_name}"
+  tar -xzf "${temp_dir}/${asset_name}" -C "$install_dir" --strip-components=1
+  server_bin="$(find "$install_dir" -type f -name ltex-ls-plus | head -n 1 || true)"
+  if [[ -n "$server_bin" ]]; then
+    chmod +x "$server_bin"
+    ln -sfn "$server_bin" "${local_bin}/ltex-ls-plus"
+  else
+    warn "LTeX LS Plus was extracted, but its executable was not found at ${server_bin}."
+  fi
+  rm -rf "$temp_dir"
+}
+
 install_lua_language_server() {
   if command -v lua-language-server >/dev/null 2>&1; then
     log "Lua language server is already installed: $(command -v lua-language-server)"
     return
   fi
 
-  if [[ "${ID:-}" == "fedora" ]] && run_root dnf install -y lua-language-server; then
+  if [[ "${SKIP_SYSTEM_PACKAGES:-0}" != "1" && "${ID:-}" == "fedora" ]] \
+    && run_root dnf install -y lua-language-server; then
     return
   fi
 
@@ -189,7 +266,7 @@ install_lua_language_server() {
     return
   }
   asset_url="$(printf '%s\n' "$release" \
-    | grep -oE '"browser_download_url": "[^"]+linux-x64[^" ]+\.tar\.gz"' \
+    | grep -oE '"browser_download_url": "[^"]+linux-x64[^" ]*\.tar\.gz"' \
     | sed -E 's/^"browser_download_url": "//; s/"$//' \
     | head -n 1 || true)"
   [[ -n "$asset_url" ]] || {
@@ -199,7 +276,6 @@ install_lua_language_server() {
 
   asset_name="$(basename "$asset_url")"
   temp_dir="$(mktemp -d)"
-  trap 'rm -rf "$temp_dir"' RETURN
   install_dir="${XDG_DATA_HOME:-${HOME}/.local/share}/lua-language-server"
   log "Installing the Lua language server under ${install_dir}."
   mkdir -p "$install_dir" "$local_bin"
@@ -212,6 +288,7 @@ install_lua_language_server() {
   else
     warn "Lua language server was extracted, but its executable was not found."
   fi
+  rm -rf "$temp_dir"
 }
 
 install_jdtls() {
@@ -318,11 +395,13 @@ main() {
 
   install_system_packages
   install_shell_tools
+  install_shfmt
   install_node_tools
   install_rust_tools
   install_python_tools
   install_ruby_tools
   install_pug_tools
+  install_ltex_language_server
   install_lua_language_server
   install_jdtls
   install_google_java_format
