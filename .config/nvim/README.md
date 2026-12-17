@@ -45,6 +45,7 @@ Language tooling is loaded when its executable is available on `PATH`:
 - JavaScript and TypeScript: TypeScript's native `tsc --lsp` server
 - Lua: `lua-language-server`
 - Python: `pyright-langserver` and `ruff`
+- Perl: `perlnavigator` with the system `perl` interpreter
 - Bash: `bash-language-server`, `shellcheck`, and `shfmt`
 - YAML: `yaml-language-server`
 - HTML, CSS, and JSON: VS Code language servers

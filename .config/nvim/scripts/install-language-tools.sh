@@ -91,6 +91,7 @@ install_node_tools() {
   npm install --global \
     typescript \
     pyright \
+    perlnavigator-server \
     bash-language-server \
     yaml-language-server \
     @t1ckbase/vscode-langservers-extracted \

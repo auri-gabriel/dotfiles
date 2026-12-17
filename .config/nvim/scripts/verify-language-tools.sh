@@ -16,6 +16,7 @@ warn() {
 declare -A tools=(
   [tsc]='TypeScript native LSP'
   [pyright-langserver]='Pyright'
+  [perlnavigator]='Perl language server'
   [bash-language-server]='Bash language server'
   [vscode-html-language-server]='HTML language server'
   [vscode-css-language-server]='CSS language server'

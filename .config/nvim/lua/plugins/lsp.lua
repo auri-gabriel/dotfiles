@@ -76,6 +76,20 @@ if has_server_config("pyright") and vim.fn.executable("pyright-langserver") == 1
   })
 end
 
+if has_server_config("perlnavigator")
+	and vim.fn.executable("perlnavigator") == 1
+	and vim.fn.executable("perl") == 1 then
+	enable("perlnavigator", {
+		settings = {
+			perlnavigator = {
+				perlPath = vim.fn.exepath("perl"),
+				enableWarnings = true,
+				perlcriticEnabled = vim.fn.executable("perlcritic") == 1,
+			},
+		},
+	})
+end
+
 if has_server_config("bashls") and vim.fn.executable("bash-language-server") == 1 then
   enable("bashls")
 end
