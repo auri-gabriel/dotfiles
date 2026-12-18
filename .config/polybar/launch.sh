@@ -42,7 +42,7 @@ prepare_config() {
   [[ -z "$backlight" ]] || modules_right+=" backlight"
   modules_right+=" xkeyboard"
   [[ -z "$battery" ]] || modules_right+=" battery"
-  modules_right+=" date tray"
+  modules_right+=" tray"
 
   sed \
     -e "s/^modules-right = .*/modules-right = ${modules_right}/" \
