@@ -28,7 +28,7 @@
     "interval": 1
   },
   "disk": {
-    "path": "/",
+    "paths": ["/"],
     "format": "  {percentage_used}%",
     "interval": 60
   },
