@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+if [[ -n "${SWAYSOCK:-}" ]] && command -v swaymsg >/dev/null 2>&1; then
+  # setxkbmap only changes XWayland clients. Configure Sway's native input
+  # devices through IPC so the mapping also works in Wayland applications.
+  swaymsg input type:keyboard xkb_layout us >/dev/null
+  swaymsg input type:keyboard xkb_options caps:escape >/dev/null
+  exit 0
+fi
+
 command -v setxkbmap >/dev/null 2>&1 || exit 0
 
 # X11 evdev keycode 66 is Caps Lock. Leave both physical Super keys alone.

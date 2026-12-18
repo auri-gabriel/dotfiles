@@ -21,7 +21,13 @@ find_device_name() {
 
 prepare_config() {
   local output=$1
-  local backlight battery adapter modules_right
+  local backlight battery adapter modules_left modules_right
+
+  modules_left="i3 xwindow"
+  if [[ -n "${SWAYSOCK:-}" ]]; then
+    # The i3 module uses i3 IPC and cannot read Sway workspaces.
+    modules_left="xwindow"
+  fi
 
   backlight=$(find_device_name /sys/class/backlight '*') || true
   battery=$(find_device_name /sys/class/power_supply 'BAT*') || true
@@ -45,6 +51,7 @@ prepare_config() {
   modules_right+=" tray"
 
   sed \
+    -e "s/^modules-left = .*/modules-left = ${modules_left}/" \
     -e "s/^modules-right = .*/modules-right = ${modules_right}/" \
     -e "s/^card = .*/card = ${backlight}/" \
     -e "s/^battery = .*/battery = ${battery}/" \
