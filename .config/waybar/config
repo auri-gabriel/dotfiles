@@ -16,22 +16,27 @@
   "sway/window": {
     "format": "{title}",
     "max-length": 48,
-    "tooltip": false
+    "tooltip": true,
+    "tooltip-format": "{title}"
   },
   "clock": {
     "format": "{:%a %d %b   %H:%M}",
-    "tooltip": false,
+    "tooltip": true,
+    "tooltip-format": "Click for ISO-8601 date and time",
+    "on-click": "notify-send -a Waybar -u low 'Current date and time' \"$(date --iso-8601=seconds)\"",
     "interval": 1
   },
   "disk": {
     "paths": ["/"],
     "format": "   {percentage_used}%",
+    "tooltip-format": "Disk: {used} / {total} ({percentage_used}%)",
     "interval": 60
   },
   "cpu": {
     "format": "CPU {usage}%",
     "interval": 3,
-    "tooltip": true
+    "tooltip": true,
+    "tooltip-format": "CPU usage: {usage}%"
   },
   "memory": {
     "format": "RAM {percentage}%",
@@ -43,6 +48,7 @@
     "format-ethernet": "LAN",
     "format-disconnected": "",
     "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
+    "on-click": "nm-connection-editor",
     "interval": 5
   },
   "pulseaudio": {

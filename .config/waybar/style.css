@@ -97,6 +97,19 @@ window#waybar {
   color: #a89984;
 }
 
+#clock:hover,
+#disk:hover,
+#network:hover,
+#pulseaudio:hover {
+  background: #3c3836;
+}
+
+tooltip {
+  background: #282828;
+  border: 1px solid #665c54;
+  color: #ebdbb2;
+}
+
 #tray {
   margin-right: 6px;
   padding-left: 8px;
