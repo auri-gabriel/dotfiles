@@ -19,7 +19,7 @@
     "tooltip": false
   },
   "clock": {
-    "format": "DATE {:%a %d %b %Y}   TIME {:%H:%M}",
+    "format": "{:%a %d %b %Y   %H:%M}",
     "tooltip": false,
     "interval": 1
   },
