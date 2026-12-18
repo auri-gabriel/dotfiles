@@ -1,8 +1,8 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 32,
-  "spacing": 0,
+  "height": 44,
+  "spacing": 4,
   "fixed-center": true,
   "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
   "modules-center": ["clock"],
@@ -23,7 +23,7 @@
     "tooltip": false
   },
   "clock": {
-    "format": "  {:%a %d %b  %H:%M}",
+    "format": "  {:%a %d %b  %H:%M:%S}",
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
     "interval": 1
   },
