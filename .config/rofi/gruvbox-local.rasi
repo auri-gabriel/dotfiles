@@ -1,0 +1,95 @@
+* {
+    bg: #282828;
+    surface: #1d2021;
+    fg: #ebdbb2;
+    muted: #a89984;
+    green: #b8bb26;
+    gold: #fabd2f;
+    red: #fb4934;
+    font: "FiraCode Nerd Font 11";
+    background-color: transparent;
+    text-color: @fg;
+    border-color: #504945;
+    spacing: 0;
+    padding: 0;
+}
+
+window {
+    width: 640px;
+    location: center;
+    anchor: center;
+    background-color: @bg;
+    border: 2px;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+mainbox {
+    children: [ inputbar, message, listview, mode-switcher ];
+    spacing: 12px;
+}
+
+inputbar {
+    children: [ prompt, entry, case-indicator ];
+    background-color: @surface;
+    border-radius: 7px;
+    padding: 13px 16px;
+    spacing: 12px;
+}
+prompt { text-color: @gold; }
+entry {
+    placeholder: "Search…";
+    placeholder-color: @muted;
+    cursor-color: @green;
+}
+case-indicator { text-color: @muted; }
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: true;
+    spacing: 3px;
+    scrollbar: false;
+}
+element {
+    padding: 8px 12px;
+    spacing: 12px;
+    border-radius: 6px;
+}
+element-icon { size: 24px; }
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    highlight: bold;
+}
+element active { text-color: @gold; }
+element urgent { text-color: @red; }
+element selected.normal, element selected.active {
+    background-color: @green;
+    text-color: @surface;
+}
+element selected.urgent {
+    background-color: @red;
+    text-color: @surface;
+}
+
+mode-switcher {
+    border: 1px 0 0;
+    padding: 10px 0 0;
+    spacing: 6px;
+}
+button {
+    padding: 7px;
+    horizontal-align: 0.5;
+    text-color: @muted;
+    border-radius: 6px;
+}
+button selected {
+    background-color: @surface;
+    text-color: @green;
+}
+@media (max-width: 720px) {
+    window { width: 92%; }
+}
+@media (max-height: 650px) {
+    listview { lines: 5; }
+}

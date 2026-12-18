@@ -1,1 +1,17 @@
-@theme "/usr/share/rofi/themes/gruvbox-dark.rasi"
+configuration {
+    modes: "drun,window,run";
+    display-drun: "Apps";
+    display-window: "Windows";
+    display-run: "Run";
+    sidebar-mode: true;
+    terminal: "alacritty";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    drun-display-format: "{name}";
+    window-format: "{w}  {t}";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+}
+
+@theme "gruvbox-local.rasi"

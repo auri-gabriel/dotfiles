@@ -46,7 +46,7 @@ bindsym XF86MonBrightnessDown exec --no-startup-id light -U 5
 bindsym $mod+Return exec alacritty
 bindsym $mod+Shift+q kill
 # Physical D key
-bindcode $mod+40 exec --no-startup-id "rofi -modi drun,run -show drun"
+bindcode $mod+40 exec --no-startup-id rofi -show drun
 bindsym $mod+Shift+d exec --no-startup-id rofi -show window
 bindsym $mod+Ctrl+l exec --no-startup-id loginctl lock-session
 
