@@ -52,16 +52,15 @@ runtime_config=$(mktemp)
 trap 'rm -f -- "${runtime_config}"' EXIT
 prepare_config "${runtime_config}"
 
-# Terminate already running bar instances
-if command -v pkill >/dev/null 2>&1; then
-  pkill -x polybar || true
-fi
-# If all your bars have ipc enabled, you can also use
-# polybar-msg cmd quit
+# Only replace this user's mybar instance. Let it release the tray first.
+for pid in $(pgrep -u "$UID" -x polybar || true); do
+  [[ $(tr '\0' '\n' <"/proc/$pid/cmdline" | tail -1) == mybar ]] || continue
+  kill "$pid" 2>/dev/null || continue
+  for i in {1..30}; do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.05
+  done
+done
 
-# Launch Polybar, using the repository configuration.
-polybar -c "${runtime_config}" mybar >>"${log_file}" 2>&1 &
-disown
-
-printf 'Polybar launched; logs: %s\n' "${log_file}"
-
+# Keep the generated config until Polybar exits. i3 already runs this script asynchronously.
+polybar -c "${runtime_config}" mybar >>"${log_file}" 2>&1
