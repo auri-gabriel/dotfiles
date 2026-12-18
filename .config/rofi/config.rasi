@@ -4,6 +4,10 @@ configuration {
     display-window: "Windows";
     display-run: "Run";
     sidebar-mode: true;
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-mode-next: "Tab,Shift+Right,Control+Tab";
+    kb-mode-previous: "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab";
     terminal: "alacritty";
     show-icons: true;
     icon-theme: "Adwaita";

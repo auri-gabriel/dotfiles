@@ -15,7 +15,7 @@
 }
 
 window {
-    width: 35%;
+    width: calc( 92% min 672px );
     location: center;
     anchor: center;
     background-color: @bg;
@@ -86,9 +86,6 @@ button {
 button selected {
     background-color: @surface;
     text-color: @green;
-}
-@media (max-width: 720px) {
-    window { width: 92%; }
 }
 @media (max-height: 650px) {
     listview { lines: 5; }
