@@ -19,6 +19,8 @@
 !.config/i3/**
 !.config/sway/
 !.config/sway/**
+!.config/waybar/
+!.config/waybar/**
 !.config/nvim/
 !.config/nvim/**
 .config/nvim/nvim.log

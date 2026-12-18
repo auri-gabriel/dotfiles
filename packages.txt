@@ -16,7 +16,7 @@ network-manager-applet
 sway-systemd
 swayidle
 swaylock
-i3status
+waybar
 grim
 slurp
 wl-clipboard

@@ -5,8 +5,8 @@ has been removed; the wallpaper assets remain in the repository for reuse.
 
 ## Components
 
-- Swaybar renders workspace state and uses the installed `i3status` for the
-  status line. Polybar is not started by Sway.
+- Waybar renders workspace state, a centered clock, and right-side system
+  indicators. Polybar is not started by Sway.
 - `wpctl` controls PipeWire audio.
 - `grim`, `slurp`, and `wl-copy` provide screenshots.
 - `swayidle` and `swaylock` provide idle handling and locking.
@@ -32,7 +32,7 @@ The audited system does not have Mako, `brightnessctl`, or `cliphist`.
 Install them with Fedora's package manager if required:
 
 ```sh
-sudo dnf install mako brightnessctl cliphist
+sudo dnf install waybar mako brightnessctl cliphist
 ```
 
 Mako is configured in `~/.config/mako/config`. Clipboard history uses
