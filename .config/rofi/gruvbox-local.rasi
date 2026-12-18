@@ -15,7 +15,7 @@
 }
 
 window {
-    width: 640px;
+    width: 35%;
     location: center;
     anchor: center;
     background-color: @bg;
