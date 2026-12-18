@@ -28,15 +28,21 @@ prepare_config() {
   adapter=$(find_device_name /sys/class/power_supply 'AC*') || true
   [[ -n "${adapter}" ]] || adapter=$(find_device_name /sys/class/power_supply 'ADP*') || true
 
-  modules_right="filesystem pulseaudio"
-  if [[ -n "${backlight}" ]]; then
-    modules_right+=" backlight"
-  fi
-  modules_right+=" xkeyboard memory cpu wlan eth"
-  if [[ -n "${battery}" ]]; then
-    modules_right+=" battery"
-  fi
-  modules_right+=" date"
+  local net wireless="" wired=""
+  for net in /sys/class/net/*; do
+    [[ -d "$net/device" && $(<"$net/type") == 1 ]] || continue
+    if [[ -d "$net/wireless" || -d "$net/phy80211" ]]; then
+      wireless=" wlan"
+    else
+      wired=" eth"
+    fi
+  done
+
+  modules_right="filesystem memory cpu${wireless}${wired} pulseaudio"
+  [[ -z "$backlight" ]] || modules_right+=" backlight"
+  modules_right+=" xkeyboard"
+  [[ -z "$battery" ]] || modules_right+=" battery"
+  modules_right+=" date tray"
 
   sed \
     -e "s/^modules-right = .*/modules-right = ${modules_right}/" \
