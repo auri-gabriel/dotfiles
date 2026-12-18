@@ -4,7 +4,7 @@
   "height": 44,
   "spacing": 4,
   "fixed-center": true,
-  "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
+  "modules-left": ["sway/workspaces", "sway/window"],
   "modules-center": ["clock"],
   "modules-right": ["disk", "memory", "cpu", "network", "pulseaudio", "sway/language", "tray"],
 
@@ -13,18 +13,14 @@
     "all-outputs": true,
     "format": "{name}"
   },
-  "sway/mode": {
-    "format": "{mode}",
-    "tooltip": false
-  },
   "sway/window": {
     "format": "{title}",
     "max-length": 48,
     "tooltip": false
   },
   "clock": {
-    "format": "  {:%a %d %b %Y    %H:%M}",
-    "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
+    "format": "DATE {:%a %d %b %Y}   TIME {:%H:%M}",
+    "tooltip": false,
     "interval": 1
   },
   "disk": {

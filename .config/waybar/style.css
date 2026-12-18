@@ -44,7 +44,6 @@ window#waybar {
   background: #cc241d;
 }
 
-#mode,
 #window,
 #clock,
 #disk,
@@ -55,12 +54,6 @@ window#waybar {
 #language,
 #tray {
   padding: 0 10px;
-}
-
-#mode {
-  color: #fabd2f;
-  margin-left: 4px;
-  padding: 0 8px;
 }
 
 #window {
