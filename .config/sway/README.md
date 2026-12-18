@@ -1,0 +1,40 @@
+# Sway profile
+
+This profile is a native Wayland configuration. The former i3 configuration
+has been removed; the wallpaper assets remain in the repository for reuse.
+
+## Components
+
+- Swaybar renders workspace state and uses the installed `i3status` for the
+  status line. Polybar is not started by Sway.
+- `wpctl` controls PipeWire audio.
+- `grim`, `slurp`, and `wl-copy` provide screenshots.
+- `swayidle` and `swaylock` provide idle handling and locking.
+- Rofi uses its installed Wayland backend for launch and window selection.
+- Fedora's `sway-systemd` drop-ins propagate the session environment and start
+  the graphical session target. The installed WLR portal is selected by the
+  system `sway-portals.conf` profile.
+
+## Hardware notes
+
+The audit detected a Logitech ERGO K860 keyboard and AMD Cezanne graphics.
+HDMI-A-1 is connected and exposes 3440x1440. The profile does not force a
+display mode because output modes are machine-specific. Add
+`config.d/90-machine.conf` when a fixed mode is required.
+
+No backlight device was present in `/sys/class/backlight`; brightness bindings
+will therefore report no device on this hardware. No internal battery was
+detected.
+
+## Optional packages
+
+The audited system does not have Mako, `brightnessctl`, or `cliphist`.
+Install them with Fedora's package manager if required:
+
+```sh
+sudo dnf install mako brightnessctl cliphist
+```
+
+Mako is configured in `~/.config/mako/config`. Clipboard history uses
+`cliphist`; low-level clipboard transport is provided by `wl-copy` and
+`wl-paste`.

@@ -1,0 +1,18 @@
+# Native Sway configuration.
+# Keep machine-specific output modes in config.d/90-machine.conf.
+
+set $mod Mod4
+set $bg #282828
+set $darkgray #1d2021
+set $green #98971a
+set $yellow #d79921
+set $purple #b16286
+set $red #cc241d
+set $white #FFFFFF
+
+font pango:FiraCode Nerd Font 11
+
+# Fedora's sway-systemd package propagates the Wayland and portal environment
+# and starts the Sway graphical-session target.
+include /etc/sway/config.d/*
+include ~/.config/sway/config.d/*.conf
