@@ -19,6 +19,7 @@ window#waybar {
 #memory,
 #network,
 #pulseaudio,
+#battery,
 #tray {
   background: transparent;
   border: none;
@@ -51,6 +52,7 @@ window#waybar {
 #memory,
 #network,
 #pulseaudio,
+#battery,
 #language,
 #tray {
   padding: 0 10px;
@@ -88,6 +90,18 @@ window#waybar {
   color: #fabd2f;
 }
 
+#battery {
+  color: #b8bb26;
+}
+
+#battery.warning.discharging {
+  color: #fe8019;
+}
+
+#battery.critical.discharging {
+  color: #fb4934;
+}
+
 #language {
   color: #a89984;
 }
@@ -100,6 +114,7 @@ window#waybar {
 #clock:hover,
 #disk:hover,
 #network:hover,
+#battery:hover,
 #pulseaudio:hover {
   background: #3c3836;
 }
