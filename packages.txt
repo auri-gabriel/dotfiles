@@ -19,6 +19,7 @@ swaylock
 waybar
 grim
 slurp
+satty
 wl-clipboard
 pipewire-utils
 xdg-desktop-portal-wlr
