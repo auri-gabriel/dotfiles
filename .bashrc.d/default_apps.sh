@@ -1,5 +1,6 @@
 # Default applications
 export VISUAL=nvim
 export EDITOR="$VISUAL"
-export MANPAGER='nvim +Man!'
+export MANWIDTH=80
+export MANPAGER='nvim +Man! +ManReader'
 export TEXDOCVIEW_pdf="zathura"
