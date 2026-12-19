@@ -48,6 +48,49 @@ install_system_packages() {
   run_as_root "${package_manager}" install -y "${packages[@]}"
 }
 
+install_keyd() {
+  local config="${SCRIPT_DIR}/.config/keyd/default.conf"
+  local unit=/etc/systemd/system/keyd.service
+  local binary=/usr/local/bin/keyd available
+
+  if ! rpm -q --quiet keyd; then
+    available=$(dnf repoquery --available --queryformat "%{name}" keyd)
+    if [[ -z "$available" ]]; then
+      log "Enabling the third-party alternateved/keyd COPR for keyd."
+      run_as_root dnf copr enable -y alternateved/keyd
+    fi
+    run_as_root dnf install -y keyd
+  fi
+
+  /usr/bin/keyd check "$config"
+  # Retire only the stock /usr/local service from the previous source install.
+  if [[ -f "$unit" ]] && cmp -s "$unit" - <<'UNIT'
+[Unit]
+Description=key remapping daemon
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/keyd
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  then
+    [[ -f /usr/lib/systemd/system/keyd.service ]] || die "Missing packaged keyd service"
+    run_as_root mv --backup=numbered "$unit" "$unit.pre-rpm"
+    if [[ -f "$binary" ]]; then
+      run_as_root mv --backup=numbered "$binary" "$binary.pre-rpm"
+    fi
+  fi
+
+  if ! run_as_root cmp -s "$config" /etc/keyd/default.conf; then
+    run_as_root install -D --backup=numbered -m 0644 "$config" /etc/keyd/default.conf
+  fi
+  run_as_root systemctl daemon-reload
+  run_as_root systemctl reenable keyd.service
+  run_as_root systemctl restart keyd.service
+}
+
 download_script() {
   local url=$1
   local destination=$2
@@ -118,6 +161,7 @@ main() {
   require_command awk
   require_command curl
   install_system_packages
+  install_keyd
   install_nvm
   install_starship
   install_rust
