@@ -8,7 +8,7 @@ has been removed; the wallpaper assets remain in the repository for reuse.
 - Waybar renders workspace state, a centered clock, and right-side system
   indicators. Polybar is not started by Sway.
 - `wpctl` controls PipeWire audio.
-- `grim`, `slurp`, and `wl-copy` provide screenshots.
+- `grim`, `slurp`, `satty`, and `wl-copy` provide annotated screenshots.
 - `swayidle` and `swaylock` provide idle handling and locking.
 - Rofi uses its installed Wayland backend for launch and window selection.
 - Fedora's `sway-systemd` drop-ins propagate the session environment and start
@@ -38,3 +38,7 @@ sudo dnf install waybar mako brightnessctl cliphist
 Mako is configured in `~/.config/mako/config`. Clipboard history uses
 `cliphist`; low-level clipboard transport is provided by `wl-copy` and
 `wl-paste`.
+
+The Print key opens a full-output screenshot in Satty. Shift+Print opens a
+selected region. Satty can annotate, crop, copy, or save the result. Screenshots
+are saved to `~/Pictures/Screenshots` when the save action is used.
