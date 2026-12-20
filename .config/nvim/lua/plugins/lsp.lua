@@ -9,7 +9,11 @@ local function map(buffer, mode, lhs, rhs, description)
 end
 
 local function show_hover()
-  vim.lsp.buf.hover({ border = "rounded" })
+  vim.lsp.buf.hover({
+    border = "rounded",
+    focusable = true,
+    focus = true,
+  })
 end
 
 local function show_keyword_documentation()
