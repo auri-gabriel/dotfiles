@@ -40,7 +40,7 @@ vim.api.nvim_create_autocmd("FileType", {
       silent = true,
       desc = "Search service symbols",
     })
-    vim.keymap.set("n", "K", java_lsp_action(args.buf, vim.lsp.buf.hover), {
+    vim.keymap.set("n", "K", java_lsp_action(args.buf, lsp.show_hover), {
       buffer = args.buf,
       silent = true,
       desc = "Show Java documentation",

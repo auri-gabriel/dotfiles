@@ -8,6 +8,10 @@ local function map(buffer, mode, lhs, rhs, description)
   vim.keymap.set(mode, lhs, rhs, { buffer = buffer, silent = true, desc = description })
 end
 
+local function show_hover()
+  vim.lsp.buf.hover({ border = "rounded" })
+end
+
 local function on_attach(client, buffer)
   map(buffer, "n", "gd", vim.lsp.buf.definition, "Go to definition")
   map(buffer, "n", "gD", vim.lsp.buf.declaration, "Go to declaration")
@@ -15,7 +19,7 @@ local function on_attach(client, buffer)
   map(buffer, "n", "gr", vim.lsp.buf.references, "List references")
   map(buffer, "n", "<leader>ss", vim.lsp.buf.document_symbol, "Search file symbols")
   map(buffer, "n", "<leader>sw", vim.lsp.buf.workspace_symbol, "Search service symbols")
-  map(buffer, "n", "K", vim.lsp.buf.hover, "Show documentation")
+  map(buffer, "n", "K", show_hover, "Show documentation")
   map(buffer, "n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
   map(buffer, { "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
   map(buffer, "n", "<leader>lf", function()
@@ -133,4 +137,5 @@ end
 return {
   capabilities = capabilities,
   on_attach = on_attach,
+  show_hover = show_hover,
 }
