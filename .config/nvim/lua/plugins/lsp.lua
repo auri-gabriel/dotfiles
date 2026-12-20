@@ -27,7 +27,11 @@ local function on_attach(client, buffer)
   map(buffer, "n", "<leader>ss", vim.lsp.buf.document_symbol, "Search file symbols")
   map(buffer, "n", "<leader>sw", vim.lsp.buf.workspace_symbol, "Search service symbols")
   map(buffer, "n", "K", show_hover, "Show documentation")
-  map(buffer, "n", "<leader>K", show_keyword_documentation, "Open keyword documentation")
+  if vim.bo[buffer].filetype == "python" or vim.bo[buffer].filetype == "perl" then
+    map(buffer, "n", "<leader>K", show_keyword_documentation, "Open keyword documentation")
+  else
+    pcall(vim.keymap.del, "n", "<leader>K", { buffer = buffer })
+  end
   map(buffer, "n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
   map(buffer, { "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
   map(buffer, "n", "<leader>lf", function()
