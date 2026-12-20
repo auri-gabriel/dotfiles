@@ -7,6 +7,9 @@ vim.g.rustaceanvim = {
   server = {
     capabilities = lsp.capabilities,
     on_attach = lsp.on_attach,
+    root_dir = function(bufnr)
+      return vim.fs.root(bufnr, { "Cargo.toml", ".git" })
+    end,
     default_settings = {
       ["rust-analyzer"] = {
         cargo = { allFeatures = true },

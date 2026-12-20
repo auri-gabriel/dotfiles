@@ -8,6 +8,26 @@ local function map(buffer, mode, lhs, rhs, description)
   vim.keymap.set(mode, lhs, rhs, { buffer = buffer, silent = true, desc = description })
 end
 
+-- Prefer the nearest language-specific project marker in a monorepo. Keep
+-- .git as the fallback for projects without a more specific marker.
+local root_markers = {
+  tsc = { "tsconfig.json", "package.json", ".git" },
+  lua_ls = { ".luarc.json", ".luarc.jsonc", "selene.toml", ".git" },
+  pyright = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
+  perlnavigator = { "cpanfile", "Makefile", ".git" },
+  bashls = { ".git" },
+  html = { "package.json", ".git" },
+  cssls = { "package.json", ".git" },
+  jsonls = { "package.json", ".git" },
+  yamlls = { "package.json", ".git" },
+  intelephense = { "composer.json", ".git" },
+  eslint = { "eslint.config.js", "eslint.config.mjs", "package.json", ".git" },
+  clangd = { "compile_commands.json", "compile_flags.txt", ".git" },
+  pug = { "package.json", ".git" },
+  ltex_plus = { ".git" },
+  ltex = { ".git" },
+}
+
 local function show_hover()
   vim.lsp.buf.hover({
     border = "rounded",
@@ -49,6 +69,7 @@ local function enable(server, config)
   config = vim.tbl_deep_extend("force", {
     capabilities = capabilities,
     on_attach = on_attach,
+    root_markers = root_markers[server] or { ".git" },
   }, config or {})
   vim.lsp.config(server, config)
   vim.lsp.enable(server)
