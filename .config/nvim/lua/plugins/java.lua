@@ -25,7 +25,19 @@ vim.api.nvim_create_autocmd("FileType", {
   group = java_group,
   pattern = "java",
   callback = function(args)
-    local root = vim.fs.root(args.buf, { "mvnw", "gradlew", "pom.xml", "build.gradle", ".git" })
+    -- Prefer the nearest build root so a service inside a monorepo gets its
+    -- own JDTLS workspace. Use the repository root only when no build marker
+    -- exists above the current buffer.
+    local build_root = vim.fs.root(args.buf, {
+      "pom.xml",
+      "mvnw",
+      "build.gradle",
+      "build.gradle.kts",
+      "settings.gradle",
+      "settings.gradle.kts",
+      "gradlew",
+    })
+    local root = build_root or vim.fs.root(args.buf, { ".git" })
     if not root then
       return
     end
