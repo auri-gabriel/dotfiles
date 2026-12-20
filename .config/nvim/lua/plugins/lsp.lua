@@ -8,12 +8,34 @@ local function map(buffer, mode, lhs, rhs, description)
   vim.keymap.set(mode, lhs, rhs, { buffer = buffer, silent = true, desc = description })
 end
 
+local function focus_hover_window(source_buffer, attempts)
+  if vim.api.nvim_get_current_buf() ~= source_buffer then
+    return
+  end
+
+  local window = vim.b[source_buffer].lsp_floating_preview
+  if window and vim.api.nvim_win_is_valid(window) then
+    vim.api.nvim_set_current_win(window)
+    return
+  end
+
+  if attempts > 0 then
+    vim.defer_fn(function()
+      focus_hover_window(source_buffer, attempts - 1)
+    end, 25)
+  end
+end
+
 local function show_hover()
   vim.lsp.buf.hover({
     border = "rounded",
     focusable = true,
     focus = true,
   })
+  local source_buffer = vim.api.nvim_get_current_buf()
+  vim.defer_fn(function()
+    focus_hover_window(source_buffer, 40)
+  end, 25)
 end
 
 local function show_keyword_documentation()
