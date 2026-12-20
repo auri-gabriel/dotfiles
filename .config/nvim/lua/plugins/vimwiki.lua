@@ -153,7 +153,7 @@ vim.api.nvim_create_autocmd("BufNewFile", {
 vim.api.nvim_create_autocmd("FileType", {
   group = wiki_group,
   pattern = "vimwiki",
-  callback = function(args)
-    vim.bo[args.buf].conceallevel = 2
+  callback = function()
+    vim.wo.conceallevel = 2
   end,
 })
