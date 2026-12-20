@@ -12,6 +12,10 @@ local function show_hover()
   vim.lsp.buf.hover({ border = "rounded" })
 end
 
+local function show_keyword_documentation()
+  vim.cmd("normal! K")
+end
+
 local function on_attach(client, buffer)
   map(buffer, "n", "gd", vim.lsp.buf.definition, "Go to definition")
   map(buffer, "n", "gD", vim.lsp.buf.declaration, "Go to declaration")
@@ -20,6 +24,7 @@ local function on_attach(client, buffer)
   map(buffer, "n", "<leader>ss", vim.lsp.buf.document_symbol, "Search file symbols")
   map(buffer, "n", "<leader>sw", vim.lsp.buf.workspace_symbol, "Search service symbols")
   map(buffer, "n", "K", show_hover, "Show documentation")
+  map(buffer, "n", "<leader>K", show_keyword_documentation, "Open keyword documentation")
   map(buffer, "n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
   map(buffer, { "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
   map(buffer, "n", "<leader>lf", function()
@@ -138,4 +143,5 @@ return {
   capabilities = capabilities,
   on_attach = on_attach,
   show_hover = show_hover,
+  show_keyword_documentation = show_keyword_documentation,
 }
