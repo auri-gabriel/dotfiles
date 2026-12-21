@@ -14,10 +14,18 @@ class RulesError(ValueError):
 def load(path: Path) -> tuple[dict[str, str], tuple[Rule, ...]]:
     with path.open("rb") as stream:
         data = tomllib.load(stream)
+    local_path = path.with_name("local.toml")
+    if local_path.exists():
+        with local_path.open("rb") as stream:
+            local_data = tomllib.load(stream)
+        data = {**data, **local_data}
     settings = {
         "bank_account": data.get("bank_account", "Assets:Bank:Itaú:Checking"),
         "review_account": data.get("review_account", "Equity:Review"),
     }
+    for key in ("opening_date", "opening_balance", "closing_balance"):
+        if key in data:
+            settings[key] = str(data[key])
     rules: list[Rule] = []
     for index, item in enumerate(data.get("rules", []), 1):
         try:

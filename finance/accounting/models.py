@@ -19,6 +19,7 @@ class Statement:
     start: date
     end: date
     closing_balance: Decimal
+    balance_asof: date
     transactions: tuple[Transaction, ...]
 
 

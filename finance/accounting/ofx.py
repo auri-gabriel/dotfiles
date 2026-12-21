@@ -49,6 +49,7 @@ def parse(path: Path) -> Statement:
     start = _date(_value(text, "DTSTART"), "DTSTART")
     end = _date(_value(text, "DTEND"), "DTEND")
     closing_balance = _money(_value(text, "BALAMT"), "BALAMT")
+    balance_asof = _date(_value(text, "DTASOF"), "DTASOF")
 
     transactions: list[Transaction] = []
     for block in re.findall(r"<STMTTRN>(.*?)(?=</STMTTRN>|<STMTTRN>|</BANKTRANLIST>)", text, re.S):
@@ -64,5 +65,5 @@ def parse(path: Path) -> Statement:
         raise OfxError("Statement contains no transactions")
     if len({item.fitid for item in transactions}) != len(transactions):
         raise OfxError("Statement contains duplicate FITID values")
-    return Statement("BRL", start, end, closing_balance, tuple(transactions))
+    return Statement("BRL", start, end, closing_balance, balance_asof, tuple(transactions))
 

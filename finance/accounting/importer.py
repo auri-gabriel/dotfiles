@@ -1,6 +1,7 @@
 """Command-line importer for Itaú OFX statements."""
 
 from argparse import ArgumentParser
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import sys
@@ -18,9 +19,19 @@ def _opening(settings: dict[str, str]) -> tuple[str, Decimal] | None:
     if not value or not opening_date:
         raise RulesError("opening_balance and opening_date must be configured together")
     try:
-        return opening_date, Decimal(value).quantize(Decimal("0.01"))
+        return date.fromisoformat(opening_date), Decimal(value).quantize(Decimal("0.01"))
     except (InvalidOperation, ValueError) as error:
         raise RulesError("opening_date or opening_balance is invalid") from error
+
+
+def _closing(settings: dict[str, str]) -> Decimal | None:
+    value = settings.get("closing_balance")
+    if value is None:
+        return None
+    try:
+        return Decimal(value).quantize(Decimal("0.01"))
+    except InvalidOperation as error:
+        raise RulesError("closing_balance is invalid") from error
 
 
 def _entries(statement, settings, rules, existing):
@@ -38,15 +49,26 @@ def _entries(statement, settings, rules, existing):
     return entries, review_count
 
 
-def _reconciliation(statement, opening):
+def _reconciliation(statement, opening, configured_closing=None):
     if opening is None:
         return "reconciliation: unavailable (configure opening_balance and opening_date)"
     _, opening_amount = opening
     movement = sum((item.amount for item in statement.transactions), Decimal("0.00"))
     expected = opening_amount + movement
-    difference = statement.closing_balance - expected
+    statement_balance = configured_closing
+    balance_source = "local configuration"
+    if statement_balance is None and statement.balance_asof != statement.end:
+        return (
+            "reconciliation: unavailable (OFX balance is dated "
+            f"{statement.balance_asof.isoformat()}, after statement end {statement.end.isoformat()}; "
+            "configure closing_balance in config/local.toml)"
+        )
+    if statement_balance is None:
+        statement_balance = statement.closing_balance
+        balance_source = "OFX"
+    difference = statement_balance - expected
     status = "OK" if difference == 0 else "MISMATCH"
-    return f"reconciliation: {status}; expected={expected:.2f} BRL; statement={statement.closing_balance:.2f} BRL; difference={difference:.2f} BRL"
+    return f"reconciliation: {status}; expected={expected:.2f} BRL; statement={statement_balance:.2f} BRL; difference={difference:.2f} BRL ({balance_source})"
 
 
 def import_statement(path: Path, journal_path: Path, rules_path: Path, dry_run: bool) -> int:
@@ -59,7 +81,7 @@ def import_statement(path: Path, journal_path: Path, rules_path: Path, dry_run: 
         entries.insert(0, journal.render_opening(opening[0], opening[1], settings["bank_account"], statement.start.isoformat()))
     print(f"statement: {path}")
     print(f"transactions: {len(statement.transactions)}; new: {sum(1 for item in statement.transactions if item.fitid not in existing)}; review: {review_count}")
-    print(_reconciliation(statement, opening))
+    print(_reconciliation(statement, opening, _closing(settings)))
     if not entries:
         print("no changes")
         return 0
