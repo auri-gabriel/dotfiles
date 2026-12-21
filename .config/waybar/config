@@ -5,7 +5,7 @@
   "spacing": 4,
   "fixed-center": true,
   "modules-left": ["sway/workspaces", "sway/window"],
-  "modules-center": ["clock"],
+  "modules-center": ["custom/clock"],
   "modules-right": ["disk", "memory", "cpu", "network", "pulseaudio", "battery", "sway/language", "tray"],
 
   "sway/workspaces": {
@@ -19,11 +19,12 @@
     "tooltip": true,
     "tooltip-format": "{title}"
   },
-  "clock": {
-    "format": "{:%a %d %b   %H:%M}",
+  "custom/clock": {
+    "exec": "~/.config/waybar/clock-toggle.sh",
+    "signal": 8,
     "tooltip": true,
-    "tooltip-format": "Click for ISO-8601 date and time",
-    "on-click": "notify-send -a Waybar -u low 'Current date and time' \"$(date --iso-8601=seconds)\"",
+    "tooltip-format": "Click to toggle date format",
+    "on-click": "~/.config/waybar/clock-toggle.sh --toggle",
     "interval": 1
   },
   "disk": {
