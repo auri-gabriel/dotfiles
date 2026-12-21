@@ -1,0 +1,34 @@
+# Copy this file to config/rules.local.toml for private changes if required.
+bank_account = "Assets:Bank:Itaú:Checking"
+review_account = "Equity:Review"
+
+[[rules]]
+name = "Food delivery"
+pattern = "(?i)IFOOD"
+account = "Expenses:Food"
+kind = "expense"
+
+[[rules]]
+name = "Salary"
+pattern = "(?i)REMUNERACAO[ /]SALARIO"
+account = "Income:Salary"
+kind = "income"
+
+[[rules]]
+name = "Credit card bill"
+pattern = "(?i)FATURA PAGA.*CLICK"
+account = "Liabilities:CreditCard:ItaúClick"
+kind = "credit_card_payment"
+
+[[rules]]
+name = "Savings deposit"
+pattern = "(?i)APLICACAO COFRINHOS"
+account = "Assets:Savings:Cofrinhos"
+kind = "transfer"
+
+[[rules]]
+name = "Savings withdrawal"
+pattern = "(?i)RESGATE COFRINHOS"
+account = "Assets:Savings:Cofrinhos"
+kind = "transfer"
+
