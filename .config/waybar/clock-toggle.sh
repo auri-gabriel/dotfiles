@@ -7,7 +7,7 @@ readonly WAYBAR_SIGNAL=8
 
 current_format() {
     if [[ -e "$STATE_FILE" ]]; then
-        date --iso-8601=seconds
+        date '+%Y-%m-%d  %H:%M:%S%:z'
     else
         date '+%a %d %b   %H:%M'
     fi
