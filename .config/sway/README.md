@@ -10,6 +10,8 @@ has been removed; the wallpaper assets remain in the repository for reuse.
 - `wpctl` controls PipeWire audio.
 - `grim`, `slurp`, `satty`, and `wl-copy` provide annotated screenshots.
 - `swayidle` and `swaylock` provide idle handling and locking.
+- `wlsunset` applies the former Redshift day/night temperatures using the
+  configured location.
 - Rofi uses its installed Wayland backend for launch and window selection.
 - Fedora's `sway-systemd` drop-ins propagate the session environment and start
   the graphical session target. The installed WLR portal is selected by the

@@ -10,6 +10,7 @@ zathura
 zathura-plugins-all
 alacritty
 sway
+wlsunset
 rofi
 dex-autostart
 network-manager-applet
