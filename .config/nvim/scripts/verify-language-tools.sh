@@ -30,6 +30,7 @@ declare -A tools=(
   [lua-language-server]='Lua language server'
   [ltex-ls-plus]='LTeX language server'
   [rust-analyzer]='Rust language server'
+  [codelldb]='Rust debugger'
   [jdtls]='Java language server'
 )
 

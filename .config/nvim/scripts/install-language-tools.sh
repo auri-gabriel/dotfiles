@@ -13,6 +13,7 @@ readonly local_bin="${HOME}/.local/bin"
 readonly jdtls_root="${XDG_DATA_HOME:-${HOME}/.local/share}/jdtls"
 readonly java_format_root="${XDG_DATA_HOME:-${HOME}/.local/share}/google-java-format"
 readonly ltex_root="${XDG_DATA_HOME:-${HOME}/.local/share}/ltex-ls-plus"
+readonly codelldb_root="${XDG_DATA_HOME:-${HOME}/.local/share}/codelldb"
 
 log() {
   printf '[%s] %s\n' "$script_name" "$*"
@@ -132,6 +133,81 @@ install_rust_tools() {
   if command -v cargo >/dev/null 2>&1 && ! command -v stylua >/dev/null 2>&1; then
     log "Installing StyLua with Cargo."
     cargo install stylua --locked
+  fi
+}
+
+install_codelldb() {
+  if command -v codelldb >/dev/null 2>&1; then
+    log "CodeLLDB is already installed: $(command -v codelldb)"
+    return
+  fi
+
+  command -v curl >/dev/null 2>&1 || {
+    warn "curl is required to download CodeLLDB."
+    return
+  }
+  command -v unzip >/dev/null 2>&1 || {
+    warn "unzip is required to install CodeLLDB."
+    return
+  }
+
+  local architecture api_url release release_tag asset_url asset_name
+  local version temp_dir install_dir adapter_bin
+  case "$(uname -m)" in
+    x86_64) architecture="x64" ;;
+    aarch64|arm64) architecture="arm64" ;;
+    *)
+      warn "Unsupported architecture for CodeLLDB: $(uname -m)"
+      return
+      ;;
+  esac
+
+  api_url="https://api.github.com/repos/vadimcn/codelldb/releases/latest"
+  release="$(curl --fail --silent --show-error --location "$api_url")" || {
+    warn "Could not read CodeLLDB releases."
+    return
+  }
+  asset_url="$(printf '%s\n' "$release" \
+    | grep -oE '"browser_download_url": "[^"]*codelldb-linux-'"${architecture}"'[^" ]*\.vsix"' \
+    | sed -E 's/^"browser_download_url": "//; s/"$//' \
+    | head -n 1 || true)"
+  [[ -n "$asset_url" ]] || {
+    warn "Could not find a Linux ${architecture} CodeLLDB release."
+    return
+  }
+
+  release_tag="$(printf '%s\n' "$release" \
+    | sed -nE 's/.*"tag_name": "([^"]+)".*/\1/p' \
+    | head -n 1)"
+  [[ -n "$release_tag" ]] || {
+    warn "Could not determine the CodeLLDB release version."
+    return
+  }
+
+  asset_name="$(basename "$asset_url")"
+  version="$release_tag"
+  install_dir="${codelldb_root}/${version}"
+  adapter_bin="${install_dir}/extension/adapter/codelldb"
+
+  if [[ -x "$adapter_bin" ]]; then
+    log "CodeLLDB ${version} is already installed."
+    mkdir -p "$local_bin"
+    ln -sfn "$adapter_bin" "${local_bin}/codelldb"
+    return
+  fi
+
+  temp_dir="$(mktemp -d)"
+  trap 'rm -rf "$temp_dir"' RETURN
+  log "Installing CodeLLDB ${version} under ${install_dir}."
+  mkdir -p "$install_dir" "$local_bin"
+  curl --fail --silent --show-error --location "$asset_url" \
+    -o "${temp_dir}/${asset_name}"
+  unzip -q "${temp_dir}/${asset_name}" -d "$install_dir"
+
+  if [[ -x "$adapter_bin" ]]; then
+    ln -sfn "$adapter_bin" "${local_bin}/codelldb"
+  else
+    warn "CodeLLDB was extracted, but its adapter was not found at ${adapter_bin}."
   fi
 }
 
@@ -376,6 +452,7 @@ main() {
   install_shfmt
   install_node_tools
   install_rust_tools
+  install_codelldb
   install_python_tools
   install_pug_tools
   install_ltex_language_server

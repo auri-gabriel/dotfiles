@@ -55,7 +55,7 @@ Language tooling is loaded when its executable is available on `PATH`:
 - ESLint: `eslint_d` and the ESLint language server
 - Optional prose checking: `ltex-ls-plus`
 - Java: `jdtls` and Java 25 or later
-- Rust: `rust-analyzer`, `cargo`, and `rustfmt`
+- Rust: `rust-analyzer`, `cargo`, `rustfmt`, and `codelldb`
 - Formatting: `prettier`, `rustfmt`, and optionally `google-java-format`
 
 ## Customization
