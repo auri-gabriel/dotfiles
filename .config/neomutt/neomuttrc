@@ -13,7 +13,7 @@ set use_from = yes
 # ==================================================
 
 # Keep the password and the account address in separate pass entries.
-set imap_pass = "`pass show gmail/auri_gabriel | sed -n '1p'`"
+set imap_pass = "`pass show gmail/auri_gabriel/password | sed -n '1p'`"
 set smtp_pass = $imap_pass
 
 # ==================================================
