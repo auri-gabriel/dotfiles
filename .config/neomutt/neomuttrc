@@ -1,0 +1,60 @@
+# Identity
+set realname = "Auri Melo"
+set imap_user = "aurigabriel.melo@gmail.com"
+set from = $imap_user
+set use_from = yes
+
+# Authentication
+set imap_pass = "`pass gmail/auri_gabriel`"
+set smtp_pass = $imap_pass
+
+# Security
+set ssl_starttls = yes
+set ssl_force_tls = yes
+
+# IMAP
+set folder = "imaps://imap.gmail.com:993"
+set spoolfile = "+INBOX"
+set imap_keepalive = 900
+set mail_check = 100
+
+# SMTP
+set smtp_url = "smtp://$imap_user@smtp.gmail.com:587"
+
+# Mailboxes
+set postponed = "+[Gmail]/Drafts"
+set record = "+[Gmail]/Sent Mail"
+set trash = "+[Gmail]/Trash"
+
+# Cache
+set header_cache = "~/.cache/neomutt/headers"
+set message_cachedir = "~/.cache/neomutt/bodies"
+set certificate_file = "~/.config/neomutt/certificates"
+
+# Behaviour
+set move = no
+set sort = reverse-date
+
+# Editor
+set editor = "nvim"
+
+# Sidebar
+set sidebar_visible = yes
+set sidebar_width = 25
+set sidebar_short_path = yes
+
+# Mailbox discovery
+set imap_check_subscribed = yes
+set imap_list_subscribed = yes
+
+# Sidebar keybindings
+bind index,pager \C-j sidebar-next
+bind index,pager \C-k sidebar-prev
+bind index,pager \C-o sidebar-open
+bind index,pager B sidebar-toggle-visible
+
+# Vim-style navigation
+bind index gg first-entry
+bind index G last-entry
+bind pager gg top
+bind pager G bottom

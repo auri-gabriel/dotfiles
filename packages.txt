@@ -38,3 +38,7 @@ gcc
 inotify-tools
 git-delta
 ShellCheck
+neomutt
+pass
+gnupg2
+pinentry-curses
