@@ -12,6 +12,13 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
+  {
+    dir = "/home/aurigabriel/Projects/compass.nvim",
+    name = "compass.nvim",
+    config = function()
+      require("compass").setup()
+    end,
+  },
   { "itchyny/lightline.vim", lazy = false },
   { "dart-lang/dart-vim-plugin", lazy = false },
   { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate", lazy = false },
