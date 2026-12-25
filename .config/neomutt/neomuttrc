@@ -2,8 +2,10 @@
 # Identity
 # ==================================================
 
+# The pass entry stores the password on line 1 and the account address as:
+# email: user@example.com
 set realname = "Auri Melo"
-set imap_user = "aurigabriel.melo@gmail.com"
+set imap_user = "`pass show gmail/auri_gabriel | sed -n 's/^email: //p' | head -n 1`"
 set from = $imap_user
 set use_from = yes
 
@@ -11,7 +13,8 @@ set use_from = yes
 # Authentication
 # ==================================================
 
-set imap_pass = "`pass gmail/auri_gabriel`"
+# Keep the password and the account address in pass, not in this file.
+set imap_pass = "`pass show gmail/auri_gabriel | sed -n '1p'`"
 set smtp_pass = $imap_pass
 
 # ==================================================
