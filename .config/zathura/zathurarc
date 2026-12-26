@@ -52,4 +52,4 @@ set continuous-hist-save true
 #   Use :bmark to create a named bookmark and :blist to list bookmarks.
 #   Use m followed by a letter for a quickmark, then ' followed by that letter
 #   to return to it. Ctrl-o and Ctrl-i move through the page jump history.
-map <C-d> exec "$HOME/Scripts/zathura-dictionary"
+map <C-d> exec /home/aurigabriel/Scripts/zathura-dictionary
