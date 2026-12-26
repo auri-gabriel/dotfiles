@@ -22,10 +22,4 @@ fi
 # dialog. Sway floats and centers this dialog through its title rule.
 definition="$(sdcv --non-interactive --utf8-output "$word" | pandoc -f html -t plain)"
 printf '%s\n' "$definition" |
-    zenity --text-info \
-        --title="Definition: $word" \
-        --width=760 \
-        --height=520 \
-        --font="Sans 12" \
-        --ok-label="Close" \
-        >/dev/null 2>&1 &
+    zenity --text-info --title="Definition: $word" --width=760 --height=520 --font="Sans 12" --ok-label="Close" >/dev/null 2>&1 &
