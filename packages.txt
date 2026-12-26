@@ -6,6 +6,10 @@ the_silver_searcher
 fish
 tmux
 pandoc
+sdcv
+zenity
+udiskie
+lxqt-policykit
 zathura
 zathura-plugins-all
 alacritty

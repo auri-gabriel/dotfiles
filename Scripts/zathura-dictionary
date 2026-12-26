@@ -1,0 +1,31 @@
+#!/bin/sh
+
+set -eu
+
+clipboard=""
+if command -v wl-paste >/dev/null 2>&1; then
+    clipboard="$(wl-paste --no-newline 2>/dev/null || true)"
+fi
+
+if [ -z "$clipboard" ] && command -v xclip >/dev/null 2>&1; then
+    clipboard="$(xclip -selection clipboard -o 2>/dev/null || true)"
+fi
+
+word="$(printf '%s' "$clipboard" | tr '\n' ' ' | sed 's/[[:space:]][[:space:]]*/ /g; s/^ *//; s/ *$//')"
+
+if [ -z "$word" ]; then
+    notify-send "Zathura dictionary" "Copy a word or phrase first (Ctrl-c)."
+    exit 0
+fi
+
+# Query the local StarDict database and show the result in a dedicated reading
+# dialog. Sway floats and centers this dialog through its title rule.
+definition="$(sdcv --non-interactive --utf8-output "$word" | pandoc -f html -t plain)"
+printf '%s\n' "$definition" |
+    zenity --text-info \
+        --title="Definition: $word" \
+        --width=760 \
+        --height=520 \
+        --font="Sans 12" \
+        --ok-label="Close" \
+        >/dev/null 2>&1 &

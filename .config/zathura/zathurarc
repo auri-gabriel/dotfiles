@@ -24,8 +24,9 @@ set inputbar-fg                 "#ebdbb2" # fg
 set statusbar-bg                "#504945" # bg2
 set statusbar-fg                "#ebdbb2" # fg
 
-set highlight-color             "#fabd2f" # bright:yellow
-set highlight-active-color      "#fe8019" # bright:orange
+# Use transparency so selected text remains readable.
+set highlight-color             "rgba(250,189,47,0.30)" # bright:yellow
+set highlight-active-color      "rgba(254,128,25,0.45)" # bright:orange
 
 set default-bg                  "#282828" # bg
 set default-fg                  "#ebdbb2" # fg
@@ -41,3 +42,14 @@ set recolor                     "true"
 
 # Copy to clipboard
 set selection-clipboard clipboard
+
+# Keep the current page and bookmark data across restarts.
+set database sqlite
+set continuous-hist-save true
+
+# Reading workflow:
+#   Select and copy a word, then press Ctrl-d to look it up offline.
+#   Use :bmark to create a named bookmark and :blist to list bookmarks.
+#   Use m followed by a letter for a quickmark, then ' followed by that letter
+#   to return to it. Ctrl-o and Ctrl-i move through the page jump history.
+map <C-d> exec "$HOME/Scripts/zathura-dictionary"
