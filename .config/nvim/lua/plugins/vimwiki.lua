@@ -15,6 +15,7 @@ vim.g.vimwiki_global_ext = 0
 
 -- Keep the project directory when entering or saving a dated diary note.
 local diary_dir = vim.g.vimwiki_list[1].path .. "diary/"
+local projects_dir = vim.g.vimwiki_list[1].path .. "projects/"
 vim.g.rooter_targets = { "!" .. diary_dir .. "????-??-??.md", "/", "*" }
 
 local map = vim.keymap.set
@@ -25,11 +26,14 @@ map("v", "<leader>wl", "<Cmd>VimwikiNormalizeLink<CR>", { noremap = true })
 map("n", "<leader>wd", "<Cmd>VimwikiDiaryIndex<CR>", { noremap = true })
 map("n", "<leader>wn", "<Cmd>VimwikiMakeDiaryNote<CR>", { noremap = true })
 
-local function capture_in_diary(lines)
-  local note = diary_dir .. vim.fn["vimwiki#diary#diary_date_link"]() .. ".md"
+local function capture_in_project(lines)
+  local project = vim.fn.fnamemodify(vim.fn.getcwd(), ":t"):gsub("[^%w_-]", "-")
+  if project == "" then
+    project = "Untitled"
+  end
+  local note = projects_dir .. project .. ".md"
   local listed = vim.fn.buflisted(note) == 1
-  -- Open a separate tab even when today's diary is already on screen.
-  vim.fn.mkdir(diary_dir, "p")
+  vim.fn.mkdir(projects_dir, "p")
   vim.cmd.tabedit(note)
   if vim.api.nvim_buf_get_name(0) ~= note then
     return
@@ -43,11 +47,11 @@ local function capture_in_diary(lines)
 end
 
 map("n", "<leader>wc", function()
-  capture_in_diary({ "" })
-end, { desc = "Capture a thought in today's diary" })
+  capture_in_project({ "" })
+end, { desc = "Capture a thought in this project's wiki page" })
 map("n", "<leader>wr", function()
-  capture_in_diary({ "Goal: ", "Blocker:", "Missing information:", "Smallest step:" })
-end, { desc = "Work through a blocker in today's diary" })
+  capture_in_project({ "Goal: ", "Blocker:", "Missing information:", "Smallest step:" })
+end, { desc = "Work through a blocker in this project's wiki page" })
 
 local months = {
   "January", "February", "March", "April", "May", "June",
@@ -63,9 +67,11 @@ local function write_diary_entry(filepath)
   local year = date:sub(1, 4)
   local month_number = tonumber(date:sub(6, 7))
   local month_name = months[month_number]
-  local index_path = vim.fn.expand("~/vimwiki/diary/diary.md")
+  local index_path = diary_dir .. "diary.md"
   local link = "- [" .. date .. "](" .. date .. ")"
   if vim.fn.filereadable(index_path) == 0 then
+    vim.fn.mkdir(diary_dir, "p")
+    vim.fn.writefile({ "# Diary", "", "## " .. year, "", "### " .. month_name, "", link }, index_path)
     return
   end
 

@@ -79,13 +79,14 @@ project, run `task project:Thesis now`.
 
 ### Capture a thought or get unstuck
 
-In Neovim Normal mode, press `Space w c` and type a line in today's Vimwiki
-diary. For example, write “Thesis — The two sources define risk differently.”
-Press `Esc`, then `ZZ` to save the diary and return to your work.
+In Neovim Normal mode, press `Space w c` and type a line in the active
+project's Vimwiki page under `~/vimwiki/projects/`. For example, write
+“The two sources define risk differently.” Press `Esc`, then `ZZ` to save
+the note and return to your work.
 
-If you get stuck, press `Space w r` instead. It adds four prompts for the goal,
-blocker, missing information, and smallest step. Fill in what helps. If you
-want help from AI, ask for one hint and try the next step yourself.
+The page name comes from Neovim's current working directory. If you get stuck,
+press `Space w r` instead. It adds four prompts for the goal, blocker, missing
+information, and smallest step. Fill in what helps.
 
 `Space w n` opens today's note. `Space w d` opens the diary index. The wiki
 can sync through Git. Keep confidential material in approved tools.
