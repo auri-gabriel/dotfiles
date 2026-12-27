@@ -62,21 +62,46 @@ Language tooling is loaded when its executable is available on `PATH`:
 
 Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
 
-## Choose one action
+## Start or resume a project
 
-Use the same steps for any project. Give the task a small, observable action.
+Press `Super+Enter` to return to the main tmux session. Run `task now` or
+press `Ctrl+Space`, then `Shift+F`. Press any key to close the popup.
+You see the most recently changed pending task with `+now`. To see one
+project, run `task project:Thesis now`.
 
-1. Run `task add project:Thesis +now "Compare the two definitions on page 7"`.
-   For an existing task, run `task <id> modify +now` with its numeric ID.
-2. Run `task now`. In tmux, press `Ctrl+Space`, then `Shift+F`. Press any key to return.
-   The report shows the most recently changed pending task with `+now`.
-   Use `task project:Thesis now` to limit the report to one project.
-3. Run `task <id> done` when you finish. To leave it open for later, remove
-   the tag with `task <id> modify -now`. If you stop mid-task, keep the tag.
+1. If you see `No matches.`, choose one small action. For example, run
+   `task add project:Thesis +now "Compare the two definitions on page 7"`.
+   For an existing task, replace `<id>` with its number in `task <id> modify +now`.
+2. If the project is closed, run `proj` to select its directory, then `v` to
+   open Neovim. Press `Space q r` if you have a saved session.
+3. Start the action. If other panes distract you, press `Ctrl+Space`, then
+   `z` to zoom the current pane. Repeat to restore the layout.
 
-If you see `No matches.`, select a task in step 1. The `nag=` setting in
-`~/.taskrc` silences Taskwarrior's urgency reminder across all reports.
-It leaves task rankings and due dates in place.
+### Capture a thought or get unstuck
+
+In Neovim Normal mode, press `Space w c` and type a line in today's Vimwiki
+diary. For example, write “Thesis — The two sources define risk differently.”
+Press `Esc`, then `ZZ` to save the diary and return to your work.
+
+If you get stuck, press `Space w r` instead. It adds four prompts for the goal,
+blocker, missing information, and smallest step. Fill in what helps. If you
+want help from AI, ask for one hint and try the next step yourself.
+
+`Space w n` opens today's note. `Space w d` opens the diary index. The wiki
+can sync through Git. Keep confidential material in approved tools.
+
+### Stop when you choose
+
+- For an optional pause cue, run `sleep 15m && notify-send -u low "Pause or continue?"`
+  in a spare shell. Use `Ctrl+C` there to cancel it.
+- Leave `+now` on an unfinished action. If the next step changed, run
+  `task <id> modify "Check the example on page 8"`. Use `task <id> done` to
+  finish or `task <id> modify -now` to set it aside.
+- Save your files. Use `Space q s` to save the editor layout. Press
+  `Ctrl+Space`, then `d` to detach from tmux and leave your terminals running.
+
+The `nag=` setting in `~/.taskrc` silences Taskwarrior's urgency reminder
+for all projects. It leaves task rankings and due dates in place.
 
 ## Software engineering workflow
 
@@ -91,7 +116,7 @@ It leaves task rankings and due dates in place.
 - `<Space>or`: run a project task with Overseer; `<Space>ot`: toggle the task list.
 - `:ProjectCheck`: run the detected project test command in a terminal split.
 - `-`: open the Oil file browser.
-- `<Space>ss` and `<Space>sr`: save and restore a project session.
+- Use `Space q s` and `Space q r` to save and restore a project session.
 - `<Space>gd`: open a Git diff; `<Space>gh`: open file history.
 - `:checkhealth`: inspect Neovim and plugin health.
 

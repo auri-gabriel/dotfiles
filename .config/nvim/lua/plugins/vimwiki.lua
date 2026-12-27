@@ -13,6 +13,10 @@ vim.g.vimwiki_table_mappings = 0
 vim.g.vimwiki_folding = ""
 vim.g.vimwiki_global_ext = 0
 
+-- Keep the project directory when entering or saving a dated diary note.
+local diary_dir = vim.g.vimwiki_list[1].path .. "diary/"
+vim.g.rooter_targets = { "!" .. diary_dir .. "????-??-??.md", "/", "*" }
+
 local map = vim.keymap.set
 map("n", "<leader>wi", "<Cmd>VimwikiIndex<CR>", { noremap = true })
 map("n", "<leader>ww", "<Cmd>VimwikiFollowLink<CR>", { noremap = true })
@@ -20,6 +24,30 @@ map("n", "<leader>wb", "<Cmd>VimwikiGoBackLink<CR>", { noremap = true })
 map("v", "<leader>wl", "<Cmd>VimwikiNormalizeLink<CR>", { noremap = true })
 map("n", "<leader>wd", "<Cmd>VimwikiDiaryIndex<CR>", { noremap = true })
 map("n", "<leader>wn", "<Cmd>VimwikiMakeDiaryNote<CR>", { noremap = true })
+
+local function capture_in_diary(lines)
+  local note = diary_dir .. vim.fn["vimwiki#diary#diary_date_link"]() .. ".md"
+  local listed = vim.fn.buflisted(note) == 1
+  -- Open a separate tab even when today's diary is already on screen.
+  vim.fn.mkdir(diary_dir, "p")
+  vim.cmd.tabedit(note)
+  if vim.api.nvim_buf_get_name(0) ~= note then
+    return
+  end
+  -- Keep new captures out of the project session. Preserve existing buffers.
+  vim.bo.buflisted = listed
+  local last = vim.api.nvim_buf_line_count(0)
+  vim.api.nvim_buf_set_lines(0, last, last, true, lines)
+  vim.api.nvim_win_set_cursor(0, { last + 1, 0 })
+  vim.cmd("startinsert!")
+end
+
+map("n", "<leader>wc", function()
+  capture_in_diary({ "" })
+end, { desc = "Capture a thought in today's diary" })
+map("n", "<leader>wr", function()
+  capture_in_diary({ "Goal: ", "Blocker:", "Missing information:", "Smallest step:" })
+end, { desc = "Work through a blocker in today's diary" })
 
 local months = {
   "January", "February", "March", "April", "May", "June",
