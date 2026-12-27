@@ -62,6 +62,22 @@ Language tooling is loaded when its executable is available on `PATH`:
 
 Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
 
+## Choose one action
+
+Use the same steps for any project. Give the task a small, observable action.
+
+1. Run `task add project:Thesis +now "Compare the two definitions on page 7"`.
+   For an existing task, run `task <id> modify +now` with its numeric ID.
+2. Run `task now`. In tmux, press `Ctrl+Space`, then `Shift+F`. Press any key to return.
+   The report shows the most recently changed pending task with `+now`.
+   Use `task project:Thesis now` to limit the report to one project.
+3. Run `task <id> done` when you finish. To leave it open for later, remove
+   the tag with `task <id> modify -now`. If you stop mid-task, keep the tag.
+
+If you see `No matches.`, select a task in step 1. The `nag=` setting in
+`~/.taskrc` silences Taskwarrior's urgency reminder across all reports.
+It leaves task rankings and due dates in place.
+
 ## Software engineering workflow
 
 - `<Space>lf`: format the current buffer.

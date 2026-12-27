@@ -39,3 +39,13 @@ data.location=$HOME/.task
 #include solarized-light-256.theme
 #include no-color.theme
 news.version=3.4.2
+
+# Keep urgency rankings without the reminder when starting or finishing a task.
+nag=
+
+# The built-in +next tag adds urgency. Keep this selection independent of it.
+report.now.description=Show the most recently updated pending action tagged +now
+report.now.columns=id,project,description.desc
+report.now.labels=ID,Project,Next action
+report.now.filter=status:pending +now limit:1
+report.now.sort=modified-,id-
