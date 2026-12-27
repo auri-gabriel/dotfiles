@@ -20,6 +20,7 @@ fi
 
 satty \
 	--filename "$screenshot_file" \
+	--app-id satty \
 	--copy-command wl-copy \
 	--actions-on-enter="save-to-file,save-to-clipboard,exit" \
 	--actions-on-escape="save-to-file,save-to-clipboard,exit" \
