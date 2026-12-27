@@ -15,6 +15,7 @@ window#waybar {
 #workspaces,
 #clock,
 #custom-clock,
+#custom-current-task,
 #disk,
 #cpu,
 #memory,
@@ -76,6 +77,14 @@ window#waybar {
   padding: 0 12px;
 }
 
+#custom-current-task {
+  color: #b8bb26;
+}
+
+#custom-current-task.empty {
+  color: #a89984;
+}
+
 #disk {
   color: #83a598;
 }
@@ -116,6 +125,7 @@ window#waybar {
 
 #clock:hover,
 #custom-clock:hover,
+#custom-current-task:hover,
 #disk:hover,
 #network:hover,
 #battery:hover,

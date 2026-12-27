@@ -6,7 +6,7 @@
   "fixed-center": true,
   "modules-left": ["sway/workspaces", "sway/window"],
   "modules-center": ["custom/clock"],
-  "modules-right": ["disk", "memory", "cpu", "network", "pulseaudio", "battery", "sway/language", "tray"],
+  "modules-right": ["custom/current-task", "disk", "memory", "cpu", "network", "pulseaudio", "battery", "sway/language", "tray"],
 
   "sway/workspaces": {
     "disable-scroll": true,
@@ -26,6 +26,14 @@
     "tooltip-format": "Click to toggle date format",
     "on-click": "~/.config/waybar/clock-toggle.sh --toggle",
     "interval": 1
+  },
+  "custom/current-task": {
+    "exec": "~/.config/waybar/current-task.sh",
+    "return-type": "json",
+    "interval": 15,
+    "format": "{text}",
+    "tooltip": true,
+    "on-click": "alacritty -e task now"
   },
   "disk": {
     "paths": ["/"],
