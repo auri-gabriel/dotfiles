@@ -1,6 +1,8 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- Vimwiki reads the diary path and Markdown settings when the plugin loads.
+require("plugins.vimwiki")
 require("config.plugins")
 
 require("config.keymaps")
@@ -24,5 +26,4 @@ require("plugins.goyo")
 require("plugins.copilot")
 require("plugins.lightline")
 require("plugins.indentline")
-require("plugins.vimwiki")
 require("plugins.undotree")
