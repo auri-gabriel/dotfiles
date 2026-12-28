@@ -63,6 +63,19 @@ require("lazy").setup({
   { "ellisonleao/gruvbox.nvim", lazy = false },
   "mattn/emmet-vim",
   "tpope/vim-surround",
+  {
+    "chrisgrieser/nvim-spider",
+    config = function()
+      local spider = require("spider")
+      spider.setup({ skipInsignificantPunctuation = false })
+
+      for _, motion in ipairs({ "w", "e", "b", "ge" }) do
+        vim.keymap.set({ "n", "o", "x" }, motion, function()
+          spider.motion(motion)
+        end, { silent = true, desc = "Move by subword (" .. motion .. ")" })
+      end
+    end,
+  },
   "lervag/vimtex",
   "vimpostor/vim-lumen",
   "vimwiki/vimwiki",
