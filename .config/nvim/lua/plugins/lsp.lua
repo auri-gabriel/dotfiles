@@ -158,9 +158,9 @@ for _, server in ipairs({
 end
 
 local languagetool_languages = {
-  english = "en-US",
+  english = "en-GB",
   portuguese = "pt-BR",
-  ["en-US"] = "en-US",
+  ["en-GB"] = "en-GB",
   ["pt-BR"] = "pt-BR",
 }
 
@@ -224,7 +224,7 @@ end, { desc = "Toggle LanguageTool prose checking" })
 vim.api.nvim_create_user_command("LanguageToolLanguage", function(args)
   local language = languagetool_languages[args.args]
   if not language then
-    vim.notify("Use english, portuguese, en-US, or pt-BR", vim.log.levels.ERROR)
+    vim.notify("Use english, portuguese, en-GB, or pt-BR", vim.log.levels.ERROR)
     return
   end
 
@@ -238,7 +238,7 @@ vim.api.nvim_create_user_command("LanguageToolLanguage", function(args)
 end, {
   nargs = 1,
   complete = function()
-    return { "english", "portuguese", "en-US", "pt-BR" }
+    return { "english", "portuguese", "en-GB", "pt-BR" }
   end,
   desc = "Set LanguageTool language",
 })
