@@ -157,14 +157,98 @@ for _, server in ipairs({
   end
 end
 
-if has_server_config("ltex_plus") and vim.fn.executable("ltex-ls-plus") == 1 then
-  enable("ltex_plus", {
-    settings = { ltex = { language = "pt-BR" } },
+local languagetool_languages = {
+  english = "en-US",
+  portuguese = "pt-BR",
+  ["en-US"] = "en-US",
+  ["pt-BR"] = "pt-BR",
+}
+
+local languagetool_language = vim.g.languagetool_language or "pt-BR"
+local languagetool_enabled = vim.g.languagetool_enabled ~= false
+local languagetool_server
+
+local function configure_languagetool(server)
+  languagetool_server = server
+  enable(server, {
+    settings = { ltex = { language = languagetool_language } },
   })
-elseif has_server_config("ltex") and vim.fn.executable("ltex-ls") == 1 then
-  enable("ltex", {
-    settings = { ltex = { language = "pt-BR" } },
+end
+
+local function stop_languagetool()
+  for _, server in ipairs({ "ltex_plus", "ltex" }) do
+    for _, client in ipairs(vim.lsp.get_clients({ name = server })) do
+      client.stop()
+    end
+    vim.lsp.enable(server, false)
+  end
+end
+
+local function start_languagetool()
+  if not languagetool_server then
+    return false
+  end
+
+  vim.lsp.config(languagetool_server, {
+    settings = { ltex = { language = languagetool_language } },
   })
+  vim.lsp.enable(languagetool_server, true)
+  return true
+end
+
+vim.api.nvim_create_user_command("LanguageToolDisable", function()
+  languagetool_enabled = false
+  vim.g.languagetool_enabled = false
+  stop_languagetool()
+  vim.notify("LanguageTool checking disabled")
+end, { desc = "Disable LanguageTool prose checking" })
+
+vim.api.nvim_create_user_command("LanguageToolEnable", function()
+  languagetool_enabled = true
+  vim.g.languagetool_enabled = true
+  if not start_languagetool() then
+    vim.notify("LanguageTool is not installed", vim.log.levels.WARN)
+    return
+  end
+  vim.notify("LanguageTool checking enabled (" .. languagetool_language .. ")")
+end, { desc = "Enable LanguageTool prose checking" })
+
+vim.api.nvim_create_user_command("LanguageToolToggle", function()
+  if languagetool_enabled then
+    vim.cmd("LanguageToolDisable")
+  else
+    vim.cmd("LanguageToolEnable")
+  end
+end, { desc = "Toggle LanguageTool prose checking" })
+
+vim.api.nvim_create_user_command("LanguageToolLanguage", function(args)
+  local language = languagetool_languages[args.args]
+  if not language then
+    vim.notify("Use english, portuguese, en-US, or pt-BR", vim.log.levels.ERROR)
+    return
+  end
+
+  languagetool_language = language
+  vim.g.languagetool_language = language
+  if languagetool_enabled then
+    stop_languagetool()
+    start_languagetool()
+  end
+  vim.notify("LanguageTool language: " .. language)
+end, {
+  nargs = 1,
+  complete = function()
+    return { "english", "portuguese", "en-US", "pt-BR" }
+  end,
+  desc = "Set LanguageTool language",
+})
+
+if languagetool_enabled then
+  if has_server_config("ltex_plus") and vim.fn.executable("ltex-ls-plus") == 1 then
+    configure_languagetool("ltex_plus")
+  elseif has_server_config("ltex") and vim.fn.executable("ltex-ls") == 1 then
+    configure_languagetool("ltex")
+  end
 end
 
 return {

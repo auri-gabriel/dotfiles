@@ -62,6 +62,11 @@ Language tooling is loaded when its executable is available on `PATH`:
 
 Feel free to use this repository as a starting point for your own Neovim setup. You can customize it to fit your needs by modifying the `init.lua` file or by adding your own plugins.
 
+LanguageTool prose checking is enabled in Brazilian Portuguese by default. Use
+`:LanguageToolLanguage english` or `:LanguageToolLanguage portuguese` to switch
+languages. Use `:LanguageToolDisable` to turn it off, and
+`:LanguageToolEnable` to turn it on again.
+
 ## Start or resume a project
 
 Press `Super+Enter` to return to the main tmux session. Run `task now` or
