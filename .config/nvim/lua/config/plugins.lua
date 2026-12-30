@@ -19,7 +19,7 @@ require("lazy").setup({
       require("compass").setup()
     end,
   },
-  { "itchyny/lightline.vim", lazy = false },
+  { "nvim-lualine/lualine.nvim", lazy = false },
   { "dart-lang/dart-vim-plugin", lazy = false },
   { "nvim-treesitter/nvim-treesitter", build = ":TSUpdate", lazy = false },
   { "neovim/nvim-lspconfig", lazy = false },
