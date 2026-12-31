@@ -15,6 +15,7 @@ from evdev import UInput, ecodes
 
 PAD_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-if01-event-mouse"
 PEN_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-event-mouse"
+PEN_IDENTIFIER = "1386:827:Wacom_Intuos_S_2_Pen"
 LOCK_PATH = Path("/tmp") / f"wacom-xournal-pad-{os.getuid()}.lock"
 XOURNAL_APP_IDS = {"com.github.xournalpp.xournalpp", "xournalpp"}
 SCROLL_UNITS_PER_EVENT = 80
@@ -106,6 +107,21 @@ def send_motion(pointer: UInput, horizontal: int, vertical: int) -> None:
         pointer.write(ecodes.EV_REL, ecodes.REL_Y, vertical)
     if horizontal or vertical:
         pointer.syn()
+
+
+def set_pen_events(enabled: bool) -> None:
+    subprocess.run(
+        [
+            "swaymsg",
+            "input",
+            PEN_IDENTIFIER,
+            "events",
+            "enabled" if enabled else "disabled",
+        ],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def main() -> int:
@@ -210,13 +226,9 @@ def main() -> int:
                             last_y = None
                             remainder_x = 0
                             remainder_y = 0
-                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
-                            pointer.syn()
                         elif pen_mode == "scroll" and not pen_touching:
                             scroll_active = False
                             pen_mode = "scroll_pending" if stylus_button_held else None
-                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
-                            pointer.syn()
                         continue
 
                     if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS:
@@ -229,6 +241,7 @@ def main() -> int:
                                     keyboard, ("ctrl", "shift", "a")
                                 )
                             else:
+                                set_pen_events(False)
                                 pen_mode = "scroll" if pen_touching else "scroll_pending"
                                 if pen_touching:
                                     scroll_active = True
@@ -236,19 +249,17 @@ def main() -> int:
                                     last_y = None
                                     remainder_x = 0
                                     remainder_y = 0
-                                    pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
-                                    pointer.syn()
                         elif event.value == 0:
                             if pen_mode == "xournal_pan":
                                 send_shortcut_with_uinput(
                                     keyboard, ("ctrl", "shift", "p")
                                 )
                             elif pen_mode == "scroll":
-                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
-                                pointer.syn()
+                                pass
                             stylus_button_held = False
                             scroll_active = False
                             pen_mode = None
+                            set_pen_events(True)
                         continue
 
                     if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS2:
