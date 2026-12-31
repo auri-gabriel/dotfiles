@@ -68,6 +68,7 @@ def focused_app_id() -> str | None:
 KEY_CODES = {
     "ctrl": ecodes.KEY_LEFTCTRL,
     "shift": ecodes.KEY_LEFTSHIFT,
+    "a": ecodes.KEY_A,
     "e": ecodes.KEY_E,
     "equal": ecodes.KEY_EQUAL,
     "minus": ecodes.KEY_MINUS,
@@ -202,11 +203,10 @@ def main() -> int:
                         if event.value == 1:
                             in_xournal = focused_app_id() in XOURNAL_APP_IDS
                             if in_xournal:
-                                pen_mode = "pan"
-                                pan_remainder_x = 0
-                                pan_remainder_y = 0
-                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
-                                pointer.syn()
+                                pen_mode = "xournal_pan"
+                                send_shortcut_with_uinput(
+                                    keyboard, ("ctrl", "shift", "a")
+                                )
                             else:
                                 pen_mode = "scroll"
                                 scroll_active = True
@@ -219,7 +219,11 @@ def main() -> int:
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
                                 pointer.syn()
                         elif event.value == 0:
-                            if pen_mode in ("pan", "scroll"):
+                            if pen_mode == "xournal_pan":
+                                send_shortcut_with_uinput(
+                                    keyboard, ("ctrl", "shift", "p")
+                                )
+                            elif pen_mode == "scroll":
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
                                 pointer.syn()
                             scroll_active = False
