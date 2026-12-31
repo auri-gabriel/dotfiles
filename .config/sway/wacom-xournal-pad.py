@@ -27,13 +27,6 @@ PAD_BUTTON_SHORTCUTS = {
     evdev.ecodes.BTN_BACK: ("ctrl", "y"),
 }
 
-# The pen reports two side buttons independently from the pad.
-PEN_BUTTON_SHORTCUTS = {
-    evdev.ecodes.BTN_STYLUS: ("ctrl", "shift", "e"),
-    evdev.ecodes.BTN_STYLUS2: ("ctrl", "z"),
-}
-
-
 def focused_app_id() -> str | None:
     try:
         result = subprocess.run(
@@ -128,12 +121,13 @@ def main() -> int:
     ):
         selector = selectors.DefaultSelector()
         selector.register(pad, selectors.EVENT_READ, PAD_BUTTON_SHORTCUTS)
-        selector.register(pen, selectors.EVENT_READ, PEN_BUTTON_SHORTCUTS)
+        selector.register(pen, selectors.EVENT_READ, {})
         scroll_active = False
         last_x = None
         last_y = None
         remainder_x = 0
         remainder_y = 0
+        pen_mode = None
         while True:
             for selected, _ in selector.select():
                 for event in selected.fileobj.read():
@@ -146,7 +140,7 @@ def main() -> int:
                             if last_y is not None and scroll_active:
                                 remainder_y += event.value - last_y
                             last_y = event.value
-                        if scroll_active:
+                        if pen_mode in ("scroll", "zoom"):
                             horizontal = int(remainder_x / SCROLL_UNITS_PER_EVENT)
                             vertical = int(-remainder_y / SCROLL_UNITS_PER_EVENT)
                             remainder_x -= horizontal * SCROLL_UNITS_PER_EVENT
@@ -161,10 +155,11 @@ def main() -> int:
                         if event.value == 1:
                             in_xournal = focused_app_id() in XOURNAL_APP_IDS
                             if in_xournal:
-                                send_shortcut_with_uinput(
-                                    keyboard, PEN_BUTTON_SHORTCUTS[event.code]
-                                )
+                                pen_mode = "pan"
+                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
+                                pointer.syn()
                             else:
+                                pen_mode = "scroll"
                                 scroll_active = True
                                 last_x = None
                                 last_y = None
@@ -172,10 +167,27 @@ def main() -> int:
                                 remainder_y = 0
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
                                 pointer.syn()
-                        elif event.value == 0 and scroll_active:
+                        elif event.value == 0:
+                            if pen_mode in ("pan", "scroll"):
+                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
+                                pointer.syn()
                             scroll_active = False
-                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
-                            pointer.syn()
+                            pen_mode = None
+                        continue
+
+                    if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS2:
+                        if event.value == 1 and focused_app_id() in XOURNAL_APP_IDS:
+                            pen_mode = "zoom"
+                            last_x = None
+                            last_y = None
+                            remainder_x = 0
+                            remainder_y = 0
+                            keyboard.write(ecodes.EV_KEY, KEY_CODES["ctrl"], 1)
+                            keyboard.syn()
+                        elif event.value == 0 and pen_mode == "zoom":
+                            keyboard.write(ecodes.EV_KEY, KEY_CODES["ctrl"], 0)
+                            keyboard.syn()
+                            pen_mode = None
                         continue
 
                     if event.value != 1:
