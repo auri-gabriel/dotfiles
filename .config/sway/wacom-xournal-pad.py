@@ -222,6 +222,7 @@ def main() -> int:
                         if pen_mode == "scroll_pending" and pen_touching:
                             pen_mode = "scroll"
                             scroll_active = True
+                            set_pen_events(False)
                             last_x = None
                             last_y = None
                             remainder_x = 0
@@ -229,6 +230,7 @@ def main() -> int:
                         elif pen_mode == "scroll" and not pen_touching:
                             scroll_active = False
                             pen_mode = "scroll_pending" if stylus_button_held else None
+                            set_pen_events(True)
                         continue
 
                     if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS:
