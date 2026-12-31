@@ -14,6 +14,9 @@ zathura
 zathura-plugins-all
 alacritty
 sway
+wtype
+input-remapper
+python3-evdev
 wlsunset
 rofi
 dex-autostart
@@ -32,6 +35,8 @@ xdg-desktop-portal-gtk
 mako
 brightnessctl
 cliphist
+rclone
+xournalpp
 texlive-scheme-full
 task
 timew
