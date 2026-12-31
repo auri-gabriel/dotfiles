@@ -150,6 +150,8 @@ def main() -> int:
         pan_remainder_y = 0
         zoom_remainder_y = 0
         pen_mode = None
+        pen_touching = False
+        stylus_button_held = False
         while True:
             for selected, _ in selector.select():
                 for event in selected.fileobj.read():
@@ -199,8 +201,27 @@ def main() -> int:
                     if event.type != ecodes.EV_KEY:
                         continue
 
+                    if selected.fileobj is pen and event.code == ecodes.BTN_TOUCH:
+                        pen_touching = event.value == 1
+                        if pen_mode == "scroll_pending" and pen_touching:
+                            pen_mode = "scroll"
+                            scroll_active = True
+                            last_x = None
+                            last_y = None
+                            remainder_x = 0
+                            remainder_y = 0
+                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
+                            pointer.syn()
+                        elif pen_mode == "scroll" and not pen_touching:
+                            scroll_active = False
+                            pen_mode = "scroll_pending" if stylus_button_held else None
+                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
+                            pointer.syn()
+                        continue
+
                     if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS:
                         if event.value == 1:
+                            stylus_button_held = True
                             in_xournal = focused_app_id() in XOURNAL_APP_IDS
                             if in_xournal:
                                 pen_mode = "xournal_pan"
@@ -208,16 +229,15 @@ def main() -> int:
                                     keyboard, ("ctrl", "shift", "a")
                                 )
                             else:
-                                pen_mode = "scroll"
-                                scroll_active = True
-                                last_x = None
-                                last_y = None
-                                remainder_x = 0
-                                remainder_y = 0
-                                pan_remainder_x = 0
-                                pan_remainder_y = 0
-                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
-                                pointer.syn()
+                                pen_mode = "scroll" if pen_touching else "scroll_pending"
+                                if pen_touching:
+                                    scroll_active = True
+                                    last_x = None
+                                    last_y = None
+                                    remainder_x = 0
+                                    remainder_y = 0
+                                    pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
+                                    pointer.syn()
                         elif event.value == 0:
                             if pen_mode == "xournal_pan":
                                 send_shortcut_with_uinput(
@@ -226,6 +246,7 @@ def main() -> int:
                             elif pen_mode == "scroll":
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
                                 pointer.syn()
+                            stylus_button_held = False
                             scroll_active = False
                             pen_mode = None
                         continue
