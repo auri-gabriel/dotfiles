@@ -19,3 +19,4 @@ include ~/.config/sway/config.d/*.conf
 
 exec /usr/libexec/lxqt-policykit-agent
 exec udiskie --tray
+exec_always $HOME/.config/sway/wacom-xournal-pad.py
