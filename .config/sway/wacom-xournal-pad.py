@@ -18,6 +18,8 @@ PEN_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-event-mouse"
 LOCK_PATH = Path("/tmp") / f"wacom-xournal-pad-{os.getuid()}.lock"
 XOURNAL_APP_IDS = {"com.github.xournalpp.xournalpp", "xournalpp"}
 SCROLL_UNITS_PER_EVENT = 80
+PAN_UNITS_PER_PIXEL = 4
+ZOOM_UNITS_PER_STEP = 300
 
 # The Intuos S 2 pad reports these buttons as standard evdev mouse buttons.
 PAD_BUTTON_SHORTCUTS = {
@@ -67,6 +69,8 @@ KEY_CODES = {
     "ctrl": ecodes.KEY_LEFTCTRL,
     "shift": ecodes.KEY_LEFTSHIFT,
     "e": ecodes.KEY_E,
+    "equal": ecodes.KEY_EQUAL,
+    "minus": ecodes.KEY_MINUS,
     "p": ecodes.KEY_P,
     "y": ecodes.KEY_Y,
     "z": ecodes.KEY_Z,
@@ -94,6 +98,15 @@ def send_scroll(pointer: UInput, horizontal: int, vertical: int) -> None:
         pointer.syn()
 
 
+def send_motion(pointer: UInput, horizontal: int, vertical: int) -> None:
+    if horizontal:
+        pointer.write(ecodes.EV_REL, ecodes.REL_X, horizontal)
+    if vertical:
+        pointer.write(ecodes.EV_REL, ecodes.REL_Y, vertical)
+    if horizontal or vertical:
+        pointer.syn()
+
+
 def main() -> int:
     lock_file = LOCK_PATH.open("w")
     try:
@@ -113,7 +126,12 @@ def main() -> int:
     }
     pointer_caps = {
         ecodes.EV_KEY: [ecodes.BTN_MIDDLE],
-        ecodes.EV_REL: [ecodes.REL_HWHEEL, ecodes.REL_WHEEL],
+        ecodes.EV_REL: [
+            ecodes.REL_HWHEEL,
+            ecodes.REL_WHEEL,
+            ecodes.REL_X,
+            ecodes.REL_Y,
+        ],
     }
     with (
         UInput(keyboard_caps, name="Wacom Xournal++ Pad") as keyboard,
@@ -127,25 +145,54 @@ def main() -> int:
         last_y = None
         remainder_x = 0
         remainder_y = 0
+        pan_remainder_x = 0
+        pan_remainder_y = 0
+        zoom_remainder_y = 0
         pen_mode = None
         while True:
             for selected, _ in selector.select():
                 for event in selected.fileobj.read():
                     if selected.fileobj is pen and event.type == ecodes.EV_ABS:
                         if event.code == ecodes.ABS_X:
-                            if last_x is not None and scroll_active:
-                                remainder_x += event.value - last_x
+                            delta_x = 0 if last_x is None else event.value - last_x
+                            if pen_mode == "pan":
+                                pan_remainder_x += delta_x
+                            elif pen_mode == "scroll":
+                                remainder_x += delta_x
                             last_x = event.value
                         elif event.code == ecodes.ABS_Y:
-                            if last_y is not None and scroll_active:
-                                remainder_y += event.value - last_y
+                            delta_y = 0 if last_y is None else event.value - last_y
+                            if pen_mode == "pan":
+                                pan_remainder_y += delta_y
+                            elif pen_mode == "scroll":
+                                remainder_y += delta_y
+                            elif pen_mode == "zoom":
+                                zoom_remainder_y += delta_y
                             last_y = event.value
-                        if pen_mode in ("scroll", "zoom"):
+
+                        if pen_mode == "pan":
+                            horizontal = int(pan_remainder_x / PAN_UNITS_PER_PIXEL)
+                            vertical = int(pan_remainder_y / PAN_UNITS_PER_PIXEL)
+                            pan_remainder_x -= horizontal * PAN_UNITS_PER_PIXEL
+                            pan_remainder_y -= vertical * PAN_UNITS_PER_PIXEL
+                            send_motion(pointer, horizontal, vertical)
+                        elif pen_mode == "scroll":
                             horizontal = int(remainder_x / SCROLL_UNITS_PER_EVENT)
                             vertical = int(-remainder_y / SCROLL_UNITS_PER_EVENT)
                             remainder_x -= horizontal * SCROLL_UNITS_PER_EVENT
                             remainder_y += vertical * SCROLL_UNITS_PER_EVENT
                             send_scroll(pointer, horizontal, vertical)
+                        elif pen_mode == "zoom" and event.code == ecodes.ABS_Y:
+                            while zoom_remainder_y <= -ZOOM_UNITS_PER_STEP:
+                                send_shortcut_with_uinput(
+                                    keyboard, ("ctrl", "equal")
+                                )
+                                zoom_remainder_y += ZOOM_UNITS_PER_STEP
+                            while zoom_remainder_y >= ZOOM_UNITS_PER_STEP:
+                                send_shortcut_with_uinput(
+                                    keyboard, ("ctrl", "minus")
+                                )
+                                zoom_remainder_y -= ZOOM_UNITS_PER_STEP
                         continue
 
                     if event.type != ecodes.EV_KEY:
@@ -156,6 +203,8 @@ def main() -> int:
                             in_xournal = focused_app_id() in XOURNAL_APP_IDS
                             if in_xournal:
                                 pen_mode = "pan"
+                                pan_remainder_x = 0
+                                pan_remainder_y = 0
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
                                 pointer.syn()
                             else:
@@ -165,6 +214,8 @@ def main() -> int:
                                 last_y = None
                                 remainder_x = 0
                                 remainder_y = 0
+                                pan_remainder_x = 0
+                                pan_remainder_y = 0
                                 pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
                                 pointer.syn()
                         elif event.value == 0:
@@ -182,6 +233,7 @@ def main() -> int:
                             last_y = None
                             remainder_x = 0
                             remainder_y = 0
+                            zoom_remainder_y = 0
                             keyboard.write(ecodes.EV_KEY, KEY_CODES["ctrl"], 1)
                             keyboard.syn()
                         elif event.value == 0 and pen_mode == "zoom":
