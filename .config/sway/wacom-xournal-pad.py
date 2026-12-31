@@ -4,6 +4,7 @@
 import fcntl
 import json
 import os
+import selectors
 import subprocess
 import sys
 from pathlib import Path
@@ -13,15 +14,22 @@ from evdev import UInput, ecodes
 
 
 PAD_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-if01-event-mouse"
+PEN_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-event-mouse"
 LOCK_PATH = Path("/tmp") / f"wacom-xournal-pad-{os.getuid()}.lock"
 XOURNAL_APP_IDS = {"com.github.xournalpp.xournalpp", "xournalpp"}
 
 # The Intuos S 2 pad reports these buttons as standard evdev mouse buttons.
-BUTTON_SHORTCUTS = {
-    evdev.ecodes.BTN_LEFT: ("ctrl", "z"),
-    evdev.ecodes.BTN_RIGHT: ("ctrl", "y"),
-    evdev.ecodes.BTN_FORWARD: ("ctrl", "shift", "p"),
-    evdev.ecodes.BTN_BACK: ("ctrl", "shift", "e"),
+PAD_BUTTON_SHORTCUTS = {
+    evdev.ecodes.BTN_LEFT: ("ctrl", "shift", "p"),
+    evdev.ecodes.BTN_RIGHT: ("ctrl", "shift", "e"),
+    evdev.ecodes.BTN_FORWARD: ("ctrl", "z"),
+    evdev.ecodes.BTN_BACK: ("ctrl", "y"),
+}
+
+# The pen reports two side buttons independently from the pad.
+PEN_BUTTON_SHORTCUTS = {
+    evdev.ecodes.BTN_STYLUS: ("ctrl", "shift", "e"),
+    evdev.ecodes.BTN_STYLUS2: ("ctrl", "z"),
 }
 
 
@@ -91,21 +99,27 @@ def main() -> int:
         return 0
 
     try:
-        device = evdev.InputDevice(PAD_DEVICE)
+        pad = evdev.InputDevice(PAD_DEVICE)
+        pen = evdev.InputDevice(PEN_DEVICE)
     except (FileNotFoundError, PermissionError, OSError) as error:
-        print(f"Cannot open Wacom pad: {error}", file=sys.stderr)
+        print(f"Cannot open Wacom input device: {error}", file=sys.stderr)
         return 1
 
     keyboard_caps = {
         ecodes.EV_KEY: list(KEY_CODES.values()),
     }
     with UInput(keyboard_caps, name="Wacom Xournal++ Pad") as keyboard:
-        for event in device.read_loop():
-            if event.type != evdev.ecodes.EV_KEY or event.value != 1:
-                continue
-            shortcut = BUTTON_SHORTCUTS.get(event.code)
-            if shortcut and focused_app_id() in XOURNAL_APP_IDS:
-                send_shortcut_with_uinput(keyboard, shortcut)
+        selector = selectors.DefaultSelector()
+        selector.register(pad, selectors.EVENT_READ, PAD_BUTTON_SHORTCUTS)
+        selector.register(pen, selectors.EVENT_READ, PEN_BUTTON_SHORTCUTS)
+        while True:
+            for selected, _ in selector.select():
+                for event in selected.fileobj.read():
+                    if event.type != evdev.ecodes.EV_KEY or event.value != 1:
+                        continue
+                    shortcut = selected.data.get(event.code)
+                    if shortcut and focused_app_id() in XOURNAL_APP_IDS:
+                        send_shortcut_with_uinput(keyboard, shortcut)
 
     return 0
 
