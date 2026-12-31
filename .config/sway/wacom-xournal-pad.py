@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import evdev
+from evdev import UInput, ecodes
 
 
 PAD_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-if01-event-mouse"
@@ -60,16 +61,26 @@ def focused_app_id() -> str | None:
     return find_focused(tree)
 
 
-def send_shortcut(shortcut: tuple[str, ...]) -> None:
+KEY_CODES = {
+    "ctrl": ecodes.KEY_LEFTCTRL,
+    "shift": ecodes.KEY_LEFTSHIFT,
+    "e": ecodes.KEY_E,
+    "p": ecodes.KEY_P,
+    "y": ecodes.KEY_Y,
+    "z": ecodes.KEY_Z,
+}
+
+
+def send_shortcut_with_uinput(keyboard: UInput, shortcut: tuple[str, ...]) -> None:
     modifiers = shortcut[:-1]
     key = shortcut[-1]
-    command = ["wtype"]
     for modifier in modifiers:
-        command.extend(("-M", modifier))
-    command.extend(("-k", key))
+        keyboard.write(ecodes.EV_KEY, KEY_CODES[modifier], 1)
+    keyboard.write(ecodes.EV_KEY, KEY_CODES[key], 1)
+    keyboard.write(ecodes.EV_KEY, KEY_CODES[key], 0)
     for modifier in reversed(modifiers):
-        command.extend(("-m", modifier))
-    subprocess.run(command, check=False)
+        keyboard.write(ecodes.EV_KEY, KEY_CODES[modifier], 0)
+    keyboard.syn()
 
 
 def main() -> int:
@@ -85,12 +96,16 @@ def main() -> int:
         print(f"Cannot open Wacom pad: {error}", file=sys.stderr)
         return 1
 
-    for event in device.read_loop():
-        if event.type != evdev.ecodes.EV_KEY or event.value != 1:
-            continue
-        shortcut = BUTTON_SHORTCUTS.get(event.code)
-        if shortcut and focused_app_id() in XOURNAL_APP_IDS:
-            send_shortcut(shortcut)
+    keyboard_caps = {
+        ecodes.EV_KEY: list(KEY_CODES.values()),
+    }
+    with UInput(keyboard_caps, name="Wacom Xournal++ Pad") as keyboard:
+        for event in device.read_loop():
+            if event.type != evdev.ecodes.EV_KEY or event.value != 1:
+                continue
+            shortcut = BUTTON_SHORTCUTS.get(event.code)
+            if shortcut and focused_app_id() in XOURNAL_APP_IDS:
+                send_shortcut_with_uinput(keyboard, shortcut)
 
     return 0
 
