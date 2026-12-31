@@ -7,6 +7,7 @@ import os
 import selectors
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import evdev
@@ -124,20 +125,7 @@ def set_pen_events(enabled: bool) -> None:
     )
 
 
-def main() -> int:
-    lock_file = LOCK_PATH.open("w")
-    try:
-        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        return 0
-
-    try:
-        pad = evdev.InputDevice(PAD_DEVICE)
-        pen = evdev.InputDevice(PEN_DEVICE)
-    except (FileNotFoundError, PermissionError, OSError) as error:
-        print(f"Cannot open Wacom input device: {error}", file=sys.stderr)
-        return 1
-
+def run_devices(pad: evdev.InputDevice, pen: evdev.InputDevice) -> None:
     keyboard_caps = {
         ecodes.EV_KEY: list(KEY_CODES.values()),
     }
@@ -302,7 +290,30 @@ def main() -> int:
                     if shortcut and focused_app_id() in XOURNAL_APP_IDS:
                         send_shortcut_with_uinput(keyboard, shortcut)
 
-    return 0
+
+
+def main() -> int:
+    lock_file = LOCK_PATH.open("w")
+    try:
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return 0
+
+    while True:
+        pad = None
+        pen = None
+        try:
+            pad = evdev.InputDevice(PAD_DEVICE)
+            pen = evdev.InputDevice(PEN_DEVICE)
+            run_devices(pad, pen)
+        except (FileNotFoundError, PermissionError, OSError):
+            set_pen_events(True)
+            time.sleep(1)
+        finally:
+            if pad is not None:
+                pad.close()
+            if pen is not None:
+                pen.close()
 
 
 if __name__ == "__main__":
