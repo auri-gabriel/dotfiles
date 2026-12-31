@@ -17,6 +17,7 @@ PAD_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-if01-event-mouse"
 PEN_DEVICE = "/dev/input/by-id/usb-Wacom_Co._Ltd._Intuos_PS-event-mouse"
 LOCK_PATH = Path("/tmp") / f"wacom-xournal-pad-{os.getuid()}.lock"
 XOURNAL_APP_IDS = {"com.github.xournalpp.xournalpp", "xournalpp"}
+SCROLL_UNITS_PER_EVENT = 80
 
 # The Intuos S 2 pad reports these buttons as standard evdev mouse buttons.
 PAD_BUTTON_SHORTCUTS = {
@@ -91,6 +92,15 @@ def send_shortcut_with_uinput(keyboard: UInput, shortcut: tuple[str, ...]) -> No
     keyboard.syn()
 
 
+def send_scroll(pointer: UInput, horizontal: int, vertical: int) -> None:
+    if horizontal:
+        pointer.write(ecodes.EV_REL, ecodes.REL_HWHEEL, horizontal)
+    if vertical:
+        pointer.write(ecodes.EV_REL, ecodes.REL_WHEEL, vertical)
+    if horizontal or vertical:
+        pointer.syn()
+
+
 def main() -> int:
     lock_file = LOCK_PATH.open("w")
     try:
@@ -108,14 +118,67 @@ def main() -> int:
     keyboard_caps = {
         ecodes.EV_KEY: list(KEY_CODES.values()),
     }
-    with UInput(keyboard_caps, name="Wacom Xournal++ Pad") as keyboard:
+    pointer_caps = {
+        ecodes.EV_KEY: [ecodes.BTN_MIDDLE],
+        ecodes.EV_REL: [ecodes.REL_HWHEEL, ecodes.REL_WHEEL],
+    }
+    with (
+        UInput(keyboard_caps, name="Wacom Xournal++ Pad") as keyboard,
+        UInput(pointer_caps, name="Wacom Pen Scroll") as pointer,
+    ):
         selector = selectors.DefaultSelector()
         selector.register(pad, selectors.EVENT_READ, PAD_BUTTON_SHORTCUTS)
         selector.register(pen, selectors.EVENT_READ, PEN_BUTTON_SHORTCUTS)
+        scroll_active = False
+        last_x = None
+        last_y = None
+        remainder_x = 0
+        remainder_y = 0
         while True:
             for selected, _ in selector.select():
                 for event in selected.fileobj.read():
-                    if event.type != evdev.ecodes.EV_KEY or event.value != 1:
+                    if selected.fileobj is pen and event.type == ecodes.EV_ABS:
+                        if event.code == ecodes.ABS_X:
+                            if last_x is not None and scroll_active:
+                                remainder_x += event.value - last_x
+                            last_x = event.value
+                        elif event.code == ecodes.ABS_Y:
+                            if last_y is not None and scroll_active:
+                                remainder_y += event.value - last_y
+                            last_y = event.value
+                        if scroll_active:
+                            horizontal = int(remainder_x / SCROLL_UNITS_PER_EVENT)
+                            vertical = int(-remainder_y / SCROLL_UNITS_PER_EVENT)
+                            remainder_x -= horizontal * SCROLL_UNITS_PER_EVENT
+                            remainder_y += vertical * SCROLL_UNITS_PER_EVENT
+                            send_scroll(pointer, horizontal, vertical)
+                        continue
+
+                    if event.type != ecodes.EV_KEY:
+                        continue
+
+                    if selected.fileobj is pen and event.code == ecodes.BTN_STYLUS:
+                        if event.value == 1:
+                            in_xournal = focused_app_id() in XOURNAL_APP_IDS
+                            if in_xournal:
+                                send_shortcut_with_uinput(
+                                    keyboard, PEN_BUTTON_SHORTCUTS[event.code]
+                                )
+                            else:
+                                scroll_active = True
+                                last_x = None
+                                last_y = None
+                                remainder_x = 0
+                                remainder_y = 0
+                                pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 1)
+                                pointer.syn()
+                        elif event.value == 0 and scroll_active:
+                            scroll_active = False
+                            pointer.write(ecodes.EV_KEY, ecodes.BTN_MIDDLE, 0)
+                            pointer.syn()
+                        continue
+
+                    if event.value != 1:
                         continue
                     shortcut = selected.data.get(event.code)
                     if shortcut and focused_app_id() in XOURNAL_APP_IDS:
