@@ -7,6 +7,11 @@
 !.muttrc
 !.config/
 .config/*
+!.config/systemd/
+!.config/systemd/user/
+!.config/systemd/user/*.service
+!.config/systemd/user/*.timer
+.config/systemd/user/timers.target.wants/
 !.config/alacritty/
 !.config/alacritty/**
 !.config/alacritty/alacritty.toml

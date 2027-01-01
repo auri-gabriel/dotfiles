@@ -1,0 +1,6 @@
+[Unit]
+Description=Synchronize Vimwiki with its Git remote
+
+[Service]
+Type=oneshot
+ExecStart=%h/Scripts/vimwiki-sync.sh
