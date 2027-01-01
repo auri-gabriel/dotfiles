@@ -1,5 +1,7 @@
 # Environment shared by interactive Bash sessions.
 
+export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$XDG_RUNTIME_DIR/ssh-agent.socket}"
+
 if [[ -r "$HOME/.cargo/env" ]]; then
     source "$HOME/.cargo/env"
 fi

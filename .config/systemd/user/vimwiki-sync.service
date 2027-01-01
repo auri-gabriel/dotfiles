@@ -3,4 +3,5 @@ Description=Synchronize Vimwiki with its Git remote
 
 [Service]
 Type=oneshot
+Environment=SSH_AUTH_SOCK=%t/ssh-agent.socket
 ExecStart=%h/Scripts/vimwiki-sync.sh
