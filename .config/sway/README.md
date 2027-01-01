@@ -43,4 +43,5 @@ Mako is configured in `~/.config/mako/config`. Clipboard history uses
 
 The Print key opens a full-output screenshot in Satty. Shift+Print opens a
 selected region. Satty can annotate, crop, copy, or save the result. Screenshots
-are saved to `~/Pictures/Screenshots` when the save action is used.
+are saved to `~/Pictures/Screenshots` when the save action is used. If Satty is
+not installed, the capture is copied to the clipboard without annotation.
