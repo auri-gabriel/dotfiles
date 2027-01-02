@@ -59,6 +59,7 @@
 !.tmux.conf
 !install.sh
 !packages.txt
+!.fonts/
 !.fonts/Fira Code Bold Nerd Font Complete Mono.ttf
 !.fonts/Fira Code Bold Nerd Font Complete.ttf
 !.fonts/Fira Code Light Nerd Font Complete Mono.ttf
@@ -71,6 +72,33 @@
 !.fonts/Fira Code Retina Nerd Font Complete.ttf
 !.fonts/Fira Code SemiBold Nerd Font Complete Mono.ttf
 !.fonts/Fira Code SemiBold Nerd Font Complete.ttf
+!.fonts/IosevkaNerdFontMono-Bold.ttf
+!.fonts/IosevkaNerdFontMono-BoldItalic.ttf
+!.fonts/IosevkaNerdFontMono-BoldOblique.ttf
+!.fonts/IosevkaNerdFontMono-ExtraBold.ttf
+!.fonts/IosevkaNerdFontMono-ExtraBoldItalic.ttf
+!.fonts/IosevkaNerdFontMono-ExtraBoldOblique.ttf
+!.fonts/IosevkaNerdFontMono-ExtraLight.ttf
+!.fonts/IosevkaNerdFontMono-ExtraLightItalic.ttf
+!.fonts/IosevkaNerdFontMono-ExtraLightOblique.ttf
+!.fonts/IosevkaNerdFontMono-Heavy.ttf
+!.fonts/IosevkaNerdFontMono-HeavyItalic.ttf
+!.fonts/IosevkaNerdFontMono-HeavyOblique.ttf
+!.fonts/IosevkaNerdFontMono-Italic.ttf
+!.fonts/IosevkaNerdFontMono-Light.ttf
+!.fonts/IosevkaNerdFontMono-LightItalic.ttf
+!.fonts/IosevkaNerdFontMono-LightOblique.ttf
+!.fonts/IosevkaNerdFontMono-Medium.ttf
+!.fonts/IosevkaNerdFontMono-MediumItalic.ttf
+!.fonts/IosevkaNerdFontMono-MediumOblique.ttf
+!.fonts/IosevkaNerdFontMono-Oblique.ttf
+!.fonts/IosevkaNerdFontMono-Regular.ttf
+!.fonts/IosevkaNerdFontMono-SemiBold.ttf
+!.fonts/IosevkaNerdFontMono-SemiBoldItalic.ttf
+!.fonts/IosevkaNerdFontMono-SemiBoldOblique.ttf
+!.fonts/IosevkaNerdFontMono-Thin.ttf
+!.fonts/IosevkaNerdFontMono-ThinItalic.ttf
+!.fonts/IosevkaNerdFontMono-ThinOblique.ttf
 !.fonts/Inter-Black.otf
 !.fonts/Inter-BlackItalic.otf
 !.fonts/Inter-Bold.otf
