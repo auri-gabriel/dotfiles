@@ -18,5 +18,5 @@ include /etc/sway/config.d/*
 include ~/.config/sway/config.d/*.conf
 
 exec /usr/libexec/lxqt-policykit-agent
-exec udiskie --tray
+exec udiskie --tray --no-automount
 exec_always /home/aurigabriel/.config/sway/wacom-xournal-pad.py
