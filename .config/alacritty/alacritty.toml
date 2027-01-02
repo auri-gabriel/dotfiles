@@ -10,15 +10,15 @@ TERM = "alacritty"
 size = 16.0
 
 [font.bold]
-family = "Iosevka Nerd Font Mono"
+family = "FiraCode Nerd Font Mono"
 style = "Bold"
 
 [font.italic]
-family = "Iosevka Nerd Font Mono"
-style = "Italic"
+family = "FiraCode Nerd Font Mono"
+style = "Regular"
 
 [font.normal]
-family = "Iosevka Nerd Font Mono"
+family = "FiraCode Nerd Font Mono"
 style = "Regular"
 
 [font.offset]
